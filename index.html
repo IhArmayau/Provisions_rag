@@ -9,7 +9,7 @@ body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
 h1{text-align:center;color:#14532d}
 button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#16a34a;color:white;font-size:17px}
 input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ccc;border-radius:10px;font-size:16px}
-#result{white-space:pre-wrap;background:#f0fdf4;padding:14px;border-radius:10px;margin-top:14px}
+#result{white-space:pre-wrap;background:#f0fdf4;padding:14px;border-radius:10px;margin-top:14px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -24,7 +24,7 @@ input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ccc;border
 <input id="question" placeholder="How much loan did Musa take?">
 <button onclick="ask()">Ask</button>
 
-<div id="result">Ready</div>
+<div id="result">Ready v2</div>
 </div>
 
 <script>
@@ -33,21 +33,29 @@ const result = document.getElementById('result');
 async function upload(){
   const file = document.getElementById('file').files[0];
   if(!file){ result.textContent='Choose a photo first'; return; }
-  result.textContent='Reading page, wait...';
-  const form = new FormData();
-  form.append('file', file);
-  const r = await fetch('/upload-page', {method:'POST', body:form});
-  const d = await r.json();
-  result.textContent = 'Saved ' + d.chunks_saved + ' chunks\n\n' + d.extracted_text;
+  result.textContent='Uploading ' + file.name + ' (' + Math.round(file.size/1024) + ' KB), wait...';
+  try{
+    const form = new FormData();
+    form.append('file', file);
+    const r = await fetch('/upload-page', {method:'POST', body:form});
+    const text = await r.text();
+    result.textContent = 'Status ' + r.status + '\n\n' + text;
+  }catch(e){
+    result.textContent = 'Upload error: ' + e.message;
+  }
 }
 
 async function ask(){
   const q = document.getElementById('question').value;
   if(!q){ result.textContent='Write a question first'; return; }
   result.textContent='Searching book...';
-  const r = await fetch('/ask?question=' + encodeURIComponent(q));
-  const d = await r.json();
-  result.textContent = d.answer;
+  try{
+    const r = await fetch('/ask?question=' + encodeURIComponent(q));
+    const d = await r.json();
+    result.textContent = d.answer + '\n\n--- Found records ---\n' + (d.source_chunks || []).join('\n');
+  }catch(e){
+    result.textContent = 'Ask error: ' + e.message;
+  }
 }
 </script>
 </body>

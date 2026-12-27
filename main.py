@@ -143,6 +143,9 @@ class SignatureIn(BaseModel):
 @app.post("/signature")
 def save_signature(data: SignatureIn):
     name, amount = data.name.strip(), data.amount.strip()
+    digits = re.sub(r"[^0-9]", "", amount)
+    if digits:
+        amount = f"{int(digits):,}"
     kind = data.kind.strip().lower() if data.kind.strip().lower() in ("loan", "paid") else "loan"
     text = f"{name} {kind} {amount} (signed)" if amount else f"{name} {kind} (signed)"
     conn = db()

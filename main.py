@@ -1,5 +1,6 @@
 import os
 import re
+import hashlib
 import sqlite3
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
@@ -11,9 +12,11 @@ from google.genai import types
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-def generate(contents):
+def generate(contents, models=None):
+    if models is None:
+        models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     last_error = None
-    for model in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]:
+    for model in models:
         try:
             return client.models.generate_content(model=model, contents=contents)
         except Exception as e:
@@ -26,6 +29,7 @@ os.makedirs("uploads", exist_ok=True)
 def db():
     conn = sqlite3.connect("chroma_db/book.db")
     conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS uploads (hash TEXT PRIMARY KEY, filename TEXT)")
     return conn
 
 app = FastAPI(title="Provision RAG")
@@ -49,6 +53,14 @@ def home():
 @app.post("/upload-page")
 def upload_page(file: UploadFile = File(...)):
     file_bytes = file.file.read()
+    file_hash = hashlib.sha256(file_bytes).hexdigest()
+
+    conn = db()
+    exists = conn.execute("SELECT filename FROM uploads WHERE hash=?", (file_hash,)).fetchone()
+    if exists:
+        conn.close()
+        return {"filename": file.filename, "chunks_saved": 0, "extracted_text": "Already uploaded before. Duplicate stopped."}
+
     with open(f"uploads/{file.filename}", "wb") as buffer:
         buffer.write(file_bytes)
 
@@ -76,9 +88,9 @@ Check every number carefully, including commas and zeros."""
     text = response.text or ""
     chunks = chunk_text(text)
 
-    conn = db()
     conn.executemany("INSERT INTO chunks (filename, text) VALUES (?, ?)",
                      [(file.filename, chunk) for chunk in chunks])
+    conn.execute("INSERT INTO uploads (hash, filename) VALUES (?, ?)", (file_hash, file.filename))
     conn.commit()
     conn.close()
 
@@ -109,13 +121,14 @@ Records:
 
 Question: {question}"""
 
-    response = generate(prompt)
+    response = generate(prompt, models=["gemini-3.5-flash-lite", "gemini-3.5-flash"])
     return {"question": question, "answer": response.text, "source_chunks": top}
 
 @app.get("/clear")
 def clear():
     conn = db()
     conn.execute("DELETE FROM chunks")
+    conn.execute("DELETE FROM uploads")
     conn.commit()
     conn.close()
     return {"message": "Database cleared", "chunks_saved": 0}

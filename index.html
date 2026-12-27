@@ -3,62 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartBook</title>
+<meta name="theme-color" content="#0b3520">
+<title>Yusif Ashafa Provision</title>
 <style>
-:root{--green:#0f3d24;--accent:#16a34a;--bg:#eef2f0;--ink:#17211a;--muted:#66736a;--line:#e2e8e4;--red:#dc2626}
-*{box-sizing:border-box}body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);margin:0;color:var(--ink);padding-bottom:82px}
+:root{--green:#0b3520;--green2:#14532d;--accent:#16a34a;--gold:#c9a227;--gold2:#f3d97b;--bg:#eef2f0;--ink:#17211a;--muted:#66736a;--line:#e2e8e4;--red:#dc2626}
+*{box-sizing:border-box}body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);margin:0;color:var(--ink);padding-bottom:84px}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:600}
 button:disabled{opacity:.45;cursor:not-allowed}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.topbar{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px}
-.logo{width:42px;height:42px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;font-weight:800;font-size:19px}
-.topbar h1{font-size:19px;margin:0;flex:1;line-height:1.15}.topbar small{display:block;font-weight:400;opacity:.82;font-size:12px;margin-top:2px}
-.icon-btn{width:42px;height:42px;background:#ffffff22;color:#fff;display:grid;place-items:center}
-.drawer{position:fixed;inset:0 auto 0 0;width:278px;background:#fff;z-index:40;transform:translateX(-105%);transition:.25s;padding:22px 18px;box-shadow:4px 0 24px #0003;overflow:auto}
-.drawer.open{transform:none}.overlay{position:fixed;inset:0;background:#0008;z-index:30;display:none}.overlay.open{display:block}
-.drawer h2{margin:0;color:var(--green);font-size:20px}.drawer p{color:var(--muted);font-size:13px}
+.provision{color:var(--gold);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:11px}
+.topbar .provision{color:var(--gold2)}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#082a19,#14532d);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:3px solid var(--gold);box-shadow:0 4px 18px #0003}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2c00;display:grid;place-items:center;font-weight:900;font-size:17px;letter-spacing:.5px;flex:none;box-shadow:inset 0 1px 0 #fff8}
+.topbar h1{font-size:20px;margin:0;flex:1;line-height:1.2;letter-spacing:.2px}
+.topbar h1 .shop-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar small{display:block;font-weight:500;font-size:11px;margin-top:2px;color:#ffffffcc}
+.topbar small .page-name{letter-spacing:.4px}
+.icon-btn{width:42px;height:42px;background:#ffffff1f;color:#fff;display:grid;place-items:center;flex:none}
+.drawer{position:fixed;inset:0 auto 0 0;width:282px;background:#fff;z-index:40;transform:translateX(-105%);transition:.25s;padding:24px 18px;box-shadow:4px 0 24px #0003;overflow:auto}
+.drawer.open{transform:none}.overlay{position:fixed;inset:0;background:#0009;z-index:30;display:none}.overlay.open{display:block}
+.drawer-brand{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.drawer h2{margin:0;color:var(--green);font-size:19px;line-height:1.25}.drawer p{color:var(--muted);font-size:12px;margin:4px 0 0}
 .menu-item{width:100%;text-align:left;background:#f4f7f5;color:var(--ink);padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;font-size:15px}
-.menu-item.active{background:#dcfce7;color:#14532d}
-.wrap{max-width:680px;margin:0 auto;padding:16px}.page{display:none}.page.active{display:block}
-.hero{background:linear-gradient(135deg,#0f3d24,#166534);color:#fff;border-radius:20px;padding:22px;margin-bottom:14px;box-shadow:0 10px 24px #0f3d2433}
-.hero span{font-size:13px;opacity:.85}.hero b{display:block;font-size:36px;margin:4px 0;letter-spacing:-.5px}.hero small{opacity:.85}
+.drawer-foot{margin-top:22px;color:#98a39b;font-size:11px;text-align:center;line-height:1.7}
+.wrap{max-width:680px;margin:0 auto;padding:16px}.page{display:none;animation:fade .18s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.greet{margin:2px 2px 12px}.greet b{font-size:17px}.greet span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#082a19,#166534);color:#fff;border-radius:22px;padding:24px;margin-bottom:14px;box-shadow:0 12px 28px #0b352040;border-bottom:3px solid var(--gold)}
+.hero:after{content:"YA";position:absolute;right:-8px;bottom:-34px;font-size:120px;font-weight:900;color:#ffffff10;letter-spacing:-6px}
+.hero span{font-size:13px;opacity:.88;text-transform:uppercase;letter-spacing:1.2px}
+.hero b{display:block;font-size:40px;margin:6px 0 4px;letter-spacing:-.8px;position:relative;z-index:1}
+.hero small{opacity:.9;position:relative;z-index:1}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001}.stat b{font-size:23px;display:block}.stat span{font-size:13px;color:var(--muted)}
-.stat.green b{color:var(--accent)}.stat.red b{color:var(--red)}
+.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;border-top:3px solid var(--line)}
+.stat b{font-size:23px;display:block}.stat span{font-size:13px;color:var(--muted)}
+.stat.green{border-top-color:var(--accent)}.stat.green b{color:var(--accent)}
+.stat.red{border-top-color:var(--red)}.stat.red b{color:var(--red)}
 .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 .card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}
 input,textarea,select{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid #bbf7d0;border-color:var(--accent)}
 textarea{min-height:110px;resize:vertical}::placeholder{color:#9aa7a0}
-.primary{width:100%;padding:15px;margin-top:12px;background:var(--accent);color:#fff;font-size:16px}
+.primary{width:100%;padding:15px;margin-top:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:16px;box-shadow:0 6px 16px #16a34a33}
 .secondary{width:100%;padding:15px;margin-top:12px;background:var(--green);color:#fff;font-size:16px}
 .ghost{width:100%;padding:13px;margin-top:10px;background:#ecfdf5;color:#14532d;font-size:15px}
+.danger-ghost{width:100%;padding:13px;margin-top:10px;background:#fff;color:var(--red);border:1px solid #fecaca;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{padding:9px 13px;font-size:13px;background:#ecfdf5;color:#14532d;border:1px solid #bbf7d0}
-.upload-box{display:block;border:2px dashed #86c79b;background:#f0fdf4;border-radius:16px;padding:28px 18px;text-align:center;cursor:pointer;color:#14532d;font-weight:700}
-.upload-box small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.upload-box svg{width:38px;height:38px;margin-bottom:8px}
+.upload-box{display:block;border:2px dashed #86c79b;background:#f0fdf4;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;color:#14532d;font-weight:700}
+.upload-box small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.upload-box svg{width:40px;height:40px;margin-bottom:8px}
 #preview{display:none;width:100%;max-height:340px;object-fit:contain;border-radius:14px;border:1px solid var(--line);margin-top:12px;background:#fff}
+#reviewBox{display:none;margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:16px}
+#reviewBox h3{margin:0 0 4px;font-size:16px}#reviewBox p{color:var(--muted);font-size:13px;margin:0 0 10px;line-height:1.45}
+#reviewText{min-height:190px;font-size:15px;line-height:1.55}
 .ask-row{display:flex;gap:8px}.ask-row input{flex:1}.mic{width:52px;background:#ecfdf5;color:#14532d;display:grid;place-items:center}
-#result{white-space:pre-wrap;background:#f0fdf4;border:1px solid #dcfce7;padding:16px;border-radius:14px;margin-top:14px;line-height:1.6;word-break:break-word}
+#result{white-space:pre-wrap;background:#f0fdf4;border:1px solid #dcfce7;padding:16px;border-radius:14px;margin-top:14px;line-height:1.65;word-break:break-word}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eef2f0}
 .row:last-child{border-bottom:0}.row small{color:#88938b;display:block;margin-top:3px;font-size:12px}
 .amount{font-weight:800;white-space:nowrap}.amount.loan{color:var(--red)}.amount.paid{color:var(--accent)}
-.avatar{width:42px;height:42px;border-radius:50%;background:#dcfce7;color:#14532d;display:grid;place-items:center;font-weight:800;flex:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#14532d;display:grid;place-items:center;font-weight:800;flex:none}
 .person{display:flex;gap:12px;align-items:center;min-width:0}.person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{text-align:center;color:var(--muted);padding:26px 10px;line-height:1.5}.empty svg{width:38px;height:38px;opacity:.45;margin-bottom:8px}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;line-height:1.5}
 .toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.toggle button{padding:15px;background:#f4f7f5;color:var(--muted);font-size:16px;border:2px solid transparent}
 .toggle button.on-loan{background:#fef2f2;color:var(--red);border-color:#fecaca}.toggle button.on-paid{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
 .money{position:relative;margin-top:12px}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted)}.money input{padding-left:36px;font-weight:700}
 .sig-wrap{position:relative;margin-top:14px}
 #sigPad{width:100%;height:180px;border:1.5px dashed #9db8a6;border-radius:14px;background:#fff;touch-action:none;display:block}
-.sig-hint{position:absolute;inset:0;display:grid;place-items:center;color:#a7b3aa;font-weight:600;pointer-events:none;text-align:center}
+.sig-hint{position:absolute;inset:0;display:grid;place-items:center;color:#a7b3aa;font-weight:600;pointer-events:none;text-align:center;line-height:1.5}
 .sig-line{position:absolute;left:24px;right:24px;bottom:34px;border-top:1.5px solid #d4ddd7;pointer-events:none}
 .clear-link{background:none;color:var(--red);padding:8px 2px;font-size:14px}
 .field{margin-top:12px}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}
 .bottomnav button{padding:7px 2px;background:none;color:var(--muted);font-size:11px;display:grid;place-items:center;gap:3px}
 .bottomnav button.active{background:#dcfce7;color:#14532d}
-#toast{position:fixed;left:16px;right:16px;bottom:92px;z-index:50;background:#17211a;color:#fff;padding:14px 16px;border-radius:12px;display:none;box-shadow:0 8px 24px #0004;line-height:1.4}
-footer{text-align:center;color:#88938b;font-size:12px;padding:6px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:94px;z-index:60;background:#17211a;color:#fff;padding:14px 16px;border-radius:12px;display:none;box-shadow:0 8px 24px #0004;line-height:1.4}
+footer{text-align:center;color:#98a39b;font-size:11px;padding:8px 0;line-height:1.8}
 details summary{cursor:pointer;color:#14532d;font-weight:700}
+#lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#082a19,#14532d);display:none;place-items:center;padding:22px}
+.lock-card{background:#fff;border-radius:24px;padding:30px 24px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px #0006;border-bottom:4px solid var(--gold)}
+.lock-card .logo{margin:0 auto 14px;width:62px;height:62px;font-size:23px;border-radius:18px}
+.lock-card h2{margin:0;font-size:23px;color:var(--green);line-height:1.3}
+.lock-card .provision{font-size:12px;letter-spacing:4px}
+.lock-card p{color:var(--muted);font-size:13px;line-height:1.5}
+#pinInput{text-align:center;font-size:26px;letter-spacing:10px;font-weight:800}
 </style>
 </head>
 <body>
@@ -74,26 +100,47 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></symbol>
-<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4M8.7 13.3l6.6 4.4"/></symbol>
 </svg>
 
+<div id="lock">
+  <div class="lock-card">
+    <div class="logo">YA</div>
+    <h2>Yusif Ashafa<br><span class="provision">Provision</span></h2>
+    <p>Enter owner PIN to open the shop book.</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="8"
+      onkeydown="if(event.key==='Enter')unlock()">
+    <button class="primary" id="unlockBtn" onclick="unlock()">Open Book</button>
+  </div>
+</div>
+
 <header class="topbar">
-  <div class="logo" id="logo">S</div>
-  <h1><span id="shopName">SmartBook</span><small id="pageTitle">Dashboard</small></h1>
+  <div class="logo" id="logo">YA</div>
+  <h1>
+    <span class="shop-main" id="shopName">Yusif Ashafa</span>
+    <small><span class="provision">Provision</span> &nbsp;•&nbsp; <span class="page-name" id="pageTitle">Dashboard</span></small>
+  </h1>
   <button class="icon-btn" onclick="toggleMenu(true)" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
 </header>
 
 <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 <nav class="drawer" id="drawer">
-  <h2 id="drawerShop">SmartBook</h2><p>Your shop book, searchable.</p>
+  <div class="drawer-brand">
+    <div class="logo">YA</div>
+    <div>
+      <h2 id="drawerShop">Yusif Ashafa<br><span class="provision">Provision</span></h2>
+      <p>Shop debt book</p>
+    </div>
+  </div>
   <button class="menu-item" onclick="showPage('note')"><svg><use href="#i-note"/></svg>Type a Note</button>
   <button class="menu-item" onclick="showPage('ask');quick('Give me summary report')"><svg><use href="#i-chart"/></svg>Summary Report</button>
   <button class="menu-item" onclick="exportCSV()"><svg><use href="#i-download"/></svg>Backup / Export Records</button>
   <button class="menu-item" onclick="showPage('settings')"><svg><use href="#i-settings"/></svg>Settings</button>
+  <div class="drawer-foot">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</div>
 </nav>
 
 <div class="wrap">
   <section class="page active" id="page-home">
+    <div class="greet"><b id="greeting">Welcome</b><span id="todayLine"></span></div>
     <div class="hero"><span>Total debt outside</span><b id="totalOwed">₦0</b><small id="owedSub">Loading your book...</small></div>
     <div class="stats">
       <div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
@@ -121,11 +168,18 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
   </div></section>
 
   <section class="page" id="page-upload"><div class="card">
-    <h2>Upload Book Page</h2><p class="sub">Take a clear photo. Fill the whole screen with the page, avoid shadow.</p>
+    <h2>Upload Book Page</h2><p class="sub">Take a clear photo. Fill the whole screen with the page, avoid shadow. You will check records before saving.</p>
     <label class="upload-box" for="file"><svg><use href="#i-camera"/></svg><br><span id="fileName">Tap to take photo or choose page</span><small>Photo or PDF</small></label>
     <input type="file" id="file" accept="image/*,.pdf" hidden onchange="showFile()">
     <img id="preview" alt="Selected page preview">
-    <button class="primary" id="uploadBtn" onclick="upload()" disabled>Read and Save Page</button>
+    <button class="primary" id="uploadBtn" onclick="upload()" disabled>Read Page</button>
+    <div id="reviewBox">
+      <h3>Check Records Before Saving</h3>
+      <p>AI read this from your page. Correct any wrong name or amount, remove wrong lines, then confirm.</p>
+      <textarea id="reviewText"></textarea>
+      <button class="primary" id="confirmBtn" onclick="confirmUpload()">Confirm and Save Records</button>
+      <button class="danger-ghost" onclick="cancelReview()">Cancel, Do Not Save</button>
+    </div>
   </div></section>
 
   <section class="page" id="page-signed"><div class="card">
@@ -150,7 +204,7 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
   </div></section>
 
   <section class="page" id="page-debtors"><div class="card">
-    <h2>Debtors</h2><p class="sub">Tap a person to ask about his balance and history.</p>
+    <h2>Debtors</h2><p class="sub">Tap a person to see loans, payments and balance.</p>
     <input id="debtorSearch" placeholder="Search name..." oninput="renderDebtors()">
     <div id="debtors" style="margin-top:8px"><div class="empty">Loading...</div></div>
   </div></section>
@@ -162,13 +216,13 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
   </div></section>
 
   <section class="page" id="page-settings"><div class="card">
-    <h2>Settings</h2><p class="sub">Shop name shows on the home screen and receipts.</p>
-    <input id="shopInput" placeholder="Shop name, e.g. Alhamdu Provisions">
+    <h2>Settings</h2><p class="sub">Shop name shows on screen, receipts and reports.</p>
+    <input id="shopInput" placeholder="Shop name">
     <button class="primary" onclick="saveShop()">Save Shop Name</button>
     <button class="ghost" onclick="exportCSV()">Download Backup (Excel CSV)</button>
   </div></section>
 
-  <footer id="footer">SmartBook • Your shop book, searchable</footer>
+  <footer id="footer">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</footer>
 </div>
 
 <nav class="bottomnav">
@@ -183,21 +237,55 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
 <script>
 const $=id=>document.getElementById(id);
 const result=$('result');
-let allRecords=[],debtors=[],sigKind='loan',lastAnswer='';
-const titles={home:'Dashboard',ask:'Ask Your Book',upload:'Upload Page',signed:'Signed Debt / Payment',debtors:'Debtors',note:'Type a Note',settings:'Settings'};
+const DEFAULT_SHOP='Yusif Ashafa Provision';
+let allRecords=[],debtors=[],sigKind='loan',lastAnswer='',pendingToken=null;
+const titles={home:'Dashboard',ask:'Ask Book',upload:'Upload',signed:'Signed',debtors:'Debtors',note:'Note',settings:'Settings'};
 const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+const shopName=()=>localStorage.getItem('shopName')||DEFAULT_SHOP;
+
 function applyShop(){
-  const name=localStorage.getItem('shopName')||'SmartBook';
-  $('shopName').textContent=name;$('drawerShop').textContent=name;
-  $('logo').textContent=name.trim()[0].toUpperCase();
-  $('shopInput').value=name==='SmartBook'?'':name;
-  $('footer').textContent=name+' • Your shop book, searchable';
+  const name=shopName();
+  const short=name.replace(/\s+Provision.*$/i,'');
+  const initials=short.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  $('shopName').textContent=short;
+  $('drawerShop').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span>';
+  document.querySelectorAll('.logo').forEach(l=>l.textContent=initials);
+  $('shopInput').value=name;
+  $('footer').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span><br>Powered by SmartBook';
   document.title=name;
 }
 function saveShop(){
   const v=$('shopInput').value.trim();if(!v){notify('Enter shop name first.');return;}
   localStorage.setItem('shopName',v);applyShop();notify('Shop name saved.');
 }
+function setGreeting(){
+  const h=new Date().getHours();
+  $('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('todayLine').textContent=new Date().toLocaleDateString('en-GB',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+async function checkAuth(){
+  try{
+    const r=await fetch('/stats');
+    if(r.status===401){$('lock').style.display='grid';return false;}
+  }catch(e){}
+  return true;
+}
+async function unlock(){
+  const pin=$('pinInput').value.trim();
+  if(!pin){notify('Enter PIN first.');return;}
+  busy('unlockBtn',true,'Checking...');
+  try{
+    const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({pin})});
+    if(!r.ok)throw new Error();
+    $('lock').style.display='none';$('pinInput').value='';
+    refresh();loadSigs();
+  }catch(e){notify('Wrong PIN. Try again.');}
+  busy('unlockBtn',false,'Open Book');
+}
+
 function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('open',open);}
 function showPage(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
@@ -211,7 +299,6 @@ function escapeHtml(t){const d=document.createElement('div');d.textContent=t||''
 function fmtDate(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
 function fmtDateTime(t){const d=new Date((t||'').replace(' ','T'));return isNaN(d)?escapeHtml(t):d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}
 
-/* Parse "Musa loan 50,000" / "Musa paid 20,000" records into people and balances */
 function parseRecord(r){
   const m=(r.text||'').match(/^(.+?)\s+(loan|paid|payment|bashi|biya)\s+₦?([\d,]+)/i);
   if(!m)return null;
@@ -237,15 +324,15 @@ function personRow(d){
 }
 function renderDashboard(){
   const owing=debtors.filter(d=>d.balance>0);
-  const total=owing.reduce((s,d)=>s+d.balance,0);
-  $('totalOwed').textContent=naira(total);
+  $('totalOwed').textContent=naira(owing.reduce((s,d)=>s+d.balance,0));
   $('owedSub').textContent=owing.length?owing.length+' people owing this shop':'No outstanding debt. Well done.';
   $('debtorCount').textContent=owing.length;
   const today=new Date().toDateString();
-  const collected=allRecords.map(parseRecord).filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today)
-    .reduce((s,p)=>s+p.amount,0);
-  $('collectedToday').textContent=naira(collected);
-  $('topDebtors').innerHTML=owing.length?owing.slice(0,5).map(personRow).join(''):'<div class="empty">No debtors yet.</div>';
+  $('collectedToday').textContent=naira(allRecords.map(parseRecord)
+    .filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today)
+    .reduce((s,p)=>s+p.amount,0));
+  $('topDebtors').innerHTML=owing.length?owing.slice(0,5).map(personRow).join('')
+    :'<div class="empty">No debtors yet.</div>';
   const recent=allRecords.map(parseRecord).filter(Boolean).slice(0,6);
   $('recent').innerHTML=recent.length?recent.map(p=>
     `<div class="row"><div><b>${escapeHtml(p.name)}</b><small>${p.kind==='loan'?'Loan / Bashi':'Payment / Biya'} • ${fmtDate(p.date)}${p.source==='signed'?' • Signed':''}</small></div>
@@ -262,7 +349,9 @@ function renderDebtors(){
 function askPerson(name){showPage('ask');$('question').value='How much does '+name+' owe? Show loans, payments and balance.';ask();}
 async function refresh(){
   try{
-    const d=await(await fetch('/records?limit=1000')).json();
+    const r=await fetch('/records?limit=1000');
+    if(r.status===401){$('lock').style.display='grid';return;}
+    const d=await r.json();
     allRecords=d.records||[];buildDebtors();renderDashboard();renderDebtors();
   }catch(e){notify('Could not load records. Check connection.');}
 }
@@ -272,11 +361,11 @@ function exportCSV(){
   const csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='smartbook-backup.csv';a.click();URL.revokeObjectURL(a.href);
+  a.download=shopName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-backup.csv';
+  a.click();URL.revokeObjectURL(a.href);
   notify('Backup downloaded. Keep it safe.');
 }
 
-/* Upload with preview */
 function showFile(){
   const f=$('file').files[0];
   $('uploadBtn').disabled=!f;
@@ -298,14 +387,37 @@ async function upload(){
   busy('uploadBtn',true,'Reading page...');notify('Reading page, please wait...');
   try{
     const form=new FormData();form.append('file',await compress(file));
-    const r=await fetch('/upload-page',{method:'POST',body:form});const d=await r.json();
-    if(!r.ok)throw new Error();
-    notify(d.chunks_saved?('Saved '+d.chunks_saved+' records from this page.'):d.extracted_text);
-    $('file').value='';showFile();refresh();
-    if(d.chunks_saved)showPage('debtors');
-  }catch(e){notify('Upload failed. Check connection and try again.');}
-  busy('uploadBtn',false,'Read and Save Page');$('uploadBtn').disabled=!$('file').files[0];
+    const r=await fetch('/upload-page?review=true',{method:'POST',body:form});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'');
+    if(d.needs_review){
+      pendingToken=d.token;
+      $('reviewText').value=d.extracted_text||'';
+      $('reviewBox').style.display='block';
+      $('reviewBox').scrollIntoView({behavior:'smooth'});
+      notify('Page read. Check records before saving.');
+    }else{
+      notify(d.extracted_text||'This page was already uploaded.');
+    }
+  }catch(e){notify(e.message||'Upload failed. Check connection and try again.');}
+  busy('uploadBtn',false,'Read Page');$('uploadBtn').disabled=!$('file').files[0];
 }
+async function confirmUpload(){
+  const text=$('reviewText').value.trim();
+  if(!pendingToken||!text){notify('Nothing to save.');return;}
+  busy('confirmBtn',true,'Saving records...');
+  try{
+    const r=await fetch('/confirm-upload',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:pendingToken,text})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'');
+    notify('Saved '+d.chunks_saved+' records.');
+    cancelReview();$('file').value='';showFile();refresh();showPage('debtors');
+  }catch(e){notify(e.message||'Save failed. Try again.');}
+  busy('confirmBtn',false,'Confirm and Save Records');
+}
+function cancelReview(){pendingToken=null;$('reviewBox').style.display='none';$('reviewText').value='';}
+
 async function addNote(){
   const text=$('note').value.trim();if(!text){notify('Type a note first.');return;}
   busy('noteBtn',true,'Saving...');
@@ -318,7 +430,6 @@ async function addNote(){
   busy('noteBtn',false,'Save Note');
 }
 
-/* Ask */
 function formatAnswer(t){
   return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
     .replace(/^#{1,3}\s*(.+)$/gm,'<strong>$1</strong>')
@@ -353,11 +464,9 @@ async function ask(){
   busy('askBtn',false,'Ask');
 }
 function shareAnswer(){
-  const shop=localStorage.getItem('shopName')||'SmartBook';
-  window.open('https://wa.me/?text='+encodeURIComponent(shop+'\n\n'+lastAnswer),'_blank');
+  window.open('https://wa.me/?text='+encodeURIComponent(shopName()+'\n\n'+lastAnswer),'_blank');
 }
 
-/* Signed */
 function setKind(kind){
   sigKind=kind;
   $('kindLoan').className=kind==='loan'?'on-loan':'';
@@ -380,24 +489,28 @@ async function saveSig(){
   const name=$('sigName').value.trim(),amount=$('sigAmount').value.trim();
   if(!name||!amount){notify('Enter debtor name and amount first.');return;}
   if(!hasSig){notify('Collect debtor signature first.');return;}
-  const ok=confirm((sigKind==='loan'?'Loan':'Payment')+': '+name+'\nAmount: ₦'+amount+'\n\nSave with signature?');
-  if(!ok)return;
+  if(!confirm((sigKind==='loan'?'Loan':'Payment')+': '+name+'\nAmount: ₦'+amount+'\n\nSave with signature?'))return;
   busy('sigBtn',true,'Saving...');
   try{
     const r=await fetch('/signature',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name,amount,kind:sigKind,phone:$('sigPhone').value.trim(),item:$('sigItem').value.trim(),signature:pad.toDataURL('image/png')})});
-    if(!r.ok)throw new Error();
-    const d=await r.json();notify('Saved: '+d.record);
+      body:JSON.stringify({name,amount,kind:sigKind,phone:$('sigPhone').value.trim(),
+        item:$('sigItem').value.trim(),signature:pad.toDataURL('image/png')})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'');
+    notify('Saved: '+d.record+(d.balance!==null?' • Balance ₦'+Number(d.balance).toLocaleString('en-NG'):''));
     const phone=$('sigPhone').value.replace(/\D/g,'');
     if(phone){
-      const shop=localStorage.getItem('shopName')||'SmartBook';
-      const msg=shop+'\n'+(sigKind==='loan'?'You collected loan':'You paid')+': ₦'+amount+'\nSigned record saved. Thank you.';
+      const item=$('sigItem').value.trim();
+      const msg=shopName()+'\n'+(sigKind==='loan'?'You collected loan':'You paid')+': ₦'+amount+
+        (item?'\nItem: '+item:'')+
+        (d.balance!==null?'\nBalance remaining: ₦'+Number(Math.max(d.balance,0)).toLocaleString('en-NG'):'')+
+        '\nSigned record saved. Thank you.';
       if(confirm('Send WhatsApp receipt to debtor?'))
         window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
     }
     clearSig();$('sigName').value='';$('sigAmount').value='';$('sigPhone').value='';$('sigItem').value='';
     refresh();loadSigs();
-  }catch(e){notify('Save failed. Try again.');}
+  }catch(e){notify(e.message||'Save failed. Try again.');}
   busy('sigBtn',false,'Save Record + Signature');
 }
 async function loadSigs(){
@@ -408,7 +521,8 @@ async function loadSigs(){
        <img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid #eef2f0;border-radius:8px;background:#fff"></div>`).join('');
   }catch(e){}
 }
-applyShop();refresh();loadSigs();
+applyShop();setGreeting();
+checkAuth().then(ok=>{if(ok){refresh();loadSigs();}});
 </script>
 </body>
 </html>

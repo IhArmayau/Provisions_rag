@@ -4,9 +4,11 @@ import json
 import math
 import hashlib
 import sqlite3
+from datetime import date
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -26,7 +28,6 @@ def generate(contents, models=None):
     raise last_error
 
 def embed(texts, task):
-    # Returns list of vectors, or None if embedding fails (keyword still works)
     try:
         result = client.models.embed_content(
             model="gemini-embedding-001",
@@ -48,15 +49,16 @@ os.makedirs("uploads", exist_ok=True)
 
 def db():
     conn = sqlite3.connect("chroma_db/book.db")
-    conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT, created TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS uploads (hash TEXT PRIMARY KEY, filename TEXT)")
-    # Upgrade old database
     cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
     if "embedding" not in cols:
         conn.execute("ALTER TABLE chunks ADD COLUMN embedding TEXT")
+    if "created" not in cols:
+        conn.execute("ALTER TABLE chunks ADD COLUMN created TEXT")
     return conn
 
-app = FastAPI(title="Provision RAG")
+app = FastAPI(title="Smart Book RAG")
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 def chunk_text(text):
@@ -70,6 +72,14 @@ def chunk_text(text):
                 chunks.append(line[i:i+500])
     return chunks
 
+def save_chunks(conn, filename, chunks):
+    vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
+    today = str(date.today())
+    for i, chunk in enumerate(chunks):
+        vec = json.dumps(vectors[i]) if vectors else None
+        conn.execute("INSERT INTO chunks (filename, text, embedding, created) VALUES (?, ?, ?, ?)",
+                     (filename, chunk, vec, today))
+
 @app.get("/")
 def home():
     return FileResponse("index.html")
@@ -78,58 +88,69 @@ def home():
 def upload_page(file: UploadFile = File(...)):
     file_bytes = file.file.read()
     file_hash = hashlib.sha256(file_bytes).hexdigest()
-
     conn = db()
     exists = conn.execute("SELECT filename FROM uploads WHERE hash=?", (file_hash,)).fetchone()
     if exists:
         conn.close()
         return {"filename": file.filename, "chunks_saved": 0, "extracted_text": "Already uploaded before. Duplicate stopped."}
-
     with open(f"uploads/{file.filename}", "wb") as buffer:
         buffer.write(file_bytes)
-
     name = file.filename.lower()
-    if name.endswith(".pdf"):
-        mime = "application/pdf"
-    elif name.endswith(".png"):
-        mime = "image/png"
-    elif name.endswith(".webp"):
-        mime = "image/webp"
-    else:
-        mime = "image/jpeg"
-
-    prompt = """Read this document carefully, including handwriting.
+    mime = "application/pdf" if name.endswith(".pdf") else "image/png" if name.endswith(".png") else "image/webp" if name.endswith(".webp") else "image/jpeg"
+    prompt = f"""Today is {date.today()}. Read this document carefully, including handwriting.
 Do NOT summarize. Extract ALL text and ALL records exactly as written.
 Write ONE record or ONE idea per line.
 For provision book use: Date | Customer | Item | Quantity | Price | Total | Paid/Credit
 For simple notes keep original form, example: Musa loan 50,000
-Include tables, numbers, times, and lists, one row per line.
+Include tables, numbers, phone numbers, times, and lists, one row per line.
 Use context to infer unclear handwriting, names, words, and numbers.
 Never write [unclear]. Always give your best reading.
 Check every number carefully, including commas and zeros."""
-
     response = generate([types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt])
     text = response.text or ""
     chunks = chunk_text(text)
-
-    vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
-
-    for i, chunk in enumerate(chunks):
-        vec = json.dumps(vectors[i]) if vectors else None
-        conn.execute("INSERT INTO chunks (filename, text, embedding) VALUES (?, ?, ?)",
-                     (file.filename, chunk, vec))
+    save_chunks(conn, file.filename, chunks)
     conn.execute("INSERT INTO uploads (hash, filename) VALUES (?, ?)", (file_hash, file.filename))
-    conn.commit()
-    conn.close()
-
+    conn.commit(); conn.close()
     return {"filename": file.filename, "chunks_saved": len(chunks), "extracted_text": text}
+
+class TextIn(BaseModel):
+    text: str
+
+@app.post("/add-text")
+def add_text_post(data: TextIn):
+    chunks = chunk_text(data.text)
+    conn = db(); save_chunks(conn, "typed", chunks); conn.commit(); conn.close()
+    return {"chunks_saved": len(chunks), "extracted_text": data.text}
+
+@app.get("/add-text")
+def add_text_get(text: str):
+    return add_text_post(TextIn(text=text))
+
+@app.get("/records")
+def records(limit: int = 100):
+    conn = db()
+    rows = conn.execute("SELECT id, text, filename, created FROM chunks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    conn.close()
+    return {"records": [{"id": r[0], "text": r[1], "source": r[2], "date_saved": r[3]} for r in rows]}
+
+@app.get("/delete/{record_id}")
+def delete_record(record_id: int):
+    conn = db(); conn.execute("DELETE FROM chunks WHERE id=?", (record_id,)); conn.commit(); conn.close()
+    return {"message": f"Record {record_id} deleted"}
+
+@app.get("/stats")
+def stats():
+    conn = db()
+    total = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
+    pages = conn.execute("SELECT COUNT(*) FROM uploads").fetchone()[0]
+    conn.close()
+    return {"total_records": total, "pages_uploaded": pages}
 
 @app.get("/ask")
 def ask(question: str):
     conn = db()
     rows = conn.execute("SELECT id, text, embedding FROM chunks ORDER BY id").fetchall()
-
-    # Backfill vector for old records saved before hybrid
     missing = [(r[0], r[1]) for r in rows if not r[2]]
     if missing:
         vectors = embed([t for _, t in missing], "RETRIEVAL_DOCUMENT")
@@ -139,92 +160,72 @@ def ask(question: str):
             conn.commit()
             rows = conn.execute("SELECT id, text, embedding FROM chunks ORDER BY id").fetchall()
     conn.close()
-
     all_chunks = [r[1] for r in rows]
+    if not all_chunks:
+        return {"question": question, "answer": "Book is empty. Upload a page or type a note first.", "source_chunks": []}
 
-    q = question.lower()
-    words = set(re.findall(r"[a-z0-9]+", q))
-    words = words - {"how","much","did","the","is","what","who","when","for","and","me","show","tell","all","any"}
-
+    words = set(re.findall(r"[a-z0-9]+", question.lower()))
+    words -= {"how","much","did","the","is","what","who","when","for","and","me","show","tell","all","any","please","nawa","wane","yaushe"}
     synonyms = {
-        "loan": {"loan","borrow","credit","debt","owe","owes"},
-        "borrow": {"loan","borrow","credit","debt","owe","owes"},
-        "credit": {"loan","borrow","credit","debt","owe","owes"},
-        "debt": {"loan","borrow","credit","debt","owe","owes"},
-        "owe": {"loan","borrow","credit","debt","owe","owes"},
-        "pay": {"pay","paid","give","gave","payment"},
-        "paid": {"pay","paid","give","gave","payment"},
-        "buy": {"buy","bought","purchase","sold","sale"},
-        "bought": {"buy","bought","purchase","sold","sale"},
+        "loan": {"loan","borrow","credit","debt","owe","owes","bashi","karba"},
+        "borrow": {"loan","borrow","credit","debt","owe","owes","bashi","karba"},
+        "bashi": {"loan","borrow","credit","debt","owe","owes","bashi"},
+        "debt": {"loan","borrow","credit","debt","owe","owes","bashi"},
+        "owe": {"loan","borrow","credit","debt","owe","owes","bashi"},
+        "pay": {"pay","paid","give","gave","payment","biya"},
+        "paid": {"pay","paid","give","gave","payment","biya"},
+        "biya": {"pay","paid","give","gave","payment","biya"},
+        "buy": {"buy","bought","purchase","sold","sale","saya"},
+        "bought": {"buy","bought","purchase","sold","sale","saya"},
+        "phone": {"phone","number","call","lamba"},
+        "price": {"price","cost","farashi"},
     }
     search_words = set(words)
     for w in list(words):
         search_words |= synonyms.get(w, set())
 
-    # Vector search by meaning
     qvec_list = embed([question], "RETRIEVAL_QUERY")
     qvec = qvec_list[0] if qvec_list else None
-
     scored = []
     for _, text, emb in rows:
         keyword = len(search_words & set(re.findall(r"[a-z0-9]+", text.lower())))
         vector = cosine(qvec, json.loads(emb)) if qvec and emb else 0
-        # Hybrid score: exact name/word strong, meaning helps
-        score = keyword * 1.0 + vector
-        scored.append((score, keyword, vector, text))
-
+        scored.append((keyword * 1.0 + vector, keyword, vector, text))
     ranked = sorted(scored, key=lambda x: x[0], reverse=True)
     matched = [t for s, k, v, t in ranked if k > 0 or v > 0.55]
 
-    complex_words = {"total","calculate","sum","add","minus","balance","remaining","left",
-                     "compare","difference","more","less","highest","lowest","biggest",
-                     "everyone","all","list","who","owe","owes","debt","profit","today","yesterday"}
+    complex_words = {"total","calculate","sum","add","minus","balance","remaining","left","compare","difference","more","less","highest","lowest","biggest","everyone","list","who","owe","owes","debt","profit","today","yesterday","summary","report","bashi","jimla"}
     if words & complex_words or len(words) <= 1:
-        top = matched[:50] if matched else all_chunks[:50]
-        if len(all_chunks) <= 200:
-            top = all_chunks
+        top = all_chunks if len(all_chunks) <= 200 else (matched[:50] or all_chunks[:50])
     else:
         top = matched[:20] or [t for _, _, _, t in ranked[:10]]
 
-    context = "\n".join(top)
-
-    prompt = f"""You are a smart assistant for a provision shop book.
-Answer using ONLY the records below. Never invent records or amounts.
+    prompt = f"""You are a smart assistant for a shop owner's book. Today is {date.today()}.
+Answer using ONLY the records below. Never invent records, amounts, dates, or phone numbers.
+Records can be anything: sales, loan, notes, phone, meeting, price, reminder.
 
 Rules:
-- If question is just a name, list ALL records about that person and calculate their total.
-- For calculations: show each amount, show addition/subtraction, then final total clearly.
-  Example: 50,000 + 30,000 = 80,000
-- Understand similar meanings: loan = borrow = credit = debt = owe.
-  Paid = pay = give money back. Buy = bought.
-- For balance: money borrowed/credit MINUS money paid/given back.
-- For compare/highest/lowest: check all given records carefully.
-- If date/time is in records, use it. If not, say date not in book.
-- Answer in same language as question. If question is Hausa, answer in Hausa.
-- Be short and clear. Use commas in numbers, example 50,000.
-- Only say "I did not find it in the book" if truly no relevant record exists.
-  If records exist, answer from them, do not refuse.
+- If question is just a name/topic, list ALL related records and calculate total if money involved.
+- Calculations: show each amount, show working, then final total. Example: 50,000 + 30,000 = 80,000
+- loan = borrow = credit = debt = owe = bashi. Paid = biya. Buy = saya.
+- Balance = borrowed/credit MINUS paid.
+- Summary/report: group by person, give total loan, total paid, balance, highest debtor.
+- If date not in record, say date not in book. Do not guess.
+- Answer in same language as question: Hausa question, Hausa answer. English, English.
+- Short, clear, friendly. Commas in numbers.
+- Only say "I did not find it in the book" if truly no relevant record.
 
 Records:
-{context}
+{chr(10).join(top)}
 
 Question: {question}"""
-
-    if words & complex_words:
-        models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
-    else:
-        models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
-
+    models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"] if words & complex_words else ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     response = generate(prompt, models=models)
     return {"question": question, "answer": response.text, "source_chunks": top[:10]}
 
 @app.get("/clear")
 def clear():
-    conn = db()
-    conn.execute("DELETE FROM chunks")
-    conn.execute("DELETE FROM uploads")
-    conn.commit()
-    conn.close()
+    conn = db(); conn.execute("DELETE FROM chunks"); conn.execute("DELETE FROM uploads"); conn.commit(); conn.close()
     return {"message": "Database cleared", "chunks_saved": 0}
 
 if __name__ == "__main__":

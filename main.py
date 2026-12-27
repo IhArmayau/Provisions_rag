@@ -4,7 +4,7 @@ import json
 import math
 import hashlib
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -51,6 +51,7 @@ def db():
     conn = sqlite3.connect("chroma_db/book.db")
     conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT, created TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS uploads (hash TEXT PRIMARY KEY, filename TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS signatures (id INTEGER PRIMARY KEY, name TEXT, amount TEXT, signature TEXT, created TEXT)")
     cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
     if "embedding" not in cols:
         conn.execute("ALTER TABLE chunks ADD COLUMN embedding TEXT")
@@ -128,6 +129,27 @@ def add_text_post(data: TextIn):
 def add_text_get(text: str):
     return add_text_post(TextIn(text=text))
 
+class SignatureIn(BaseModel):
+    name: str
+    amount: str = ""
+    signature: str
+
+@app.post("/signature")
+def save_signature(data: SignatureIn):
+    conn = db()
+    conn.execute("INSERT INTO signatures (name, amount, signature, created) VALUES (?, ?, ?, ?)",
+                 (data.name.strip(), data.amount.strip(), data.signature,
+                  datetime.now().strftime("%Y-%m-%d %H:%M")))
+    conn.commit(); conn.close()
+    return {"message": "Signature saved"}
+
+@app.get("/signatures")
+def signatures(limit: int = 20):
+    conn = db()
+    rows = conn.execute("SELECT id, name, amount, signature, created FROM signatures ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    conn.close()
+    return {"signatures": [{"id": r[0], "name": r[1], "amount": r[2], "signature": r[3], "created": r[4]} for r in rows]}
+
 @app.get("/records")
 def records(limit: int = 100):
     conn = db()
@@ -162,7 +184,7 @@ def ask(question: str):
             rows = conn.execute("SELECT id, text, embedding, created FROM chunks ORDER BY id").fetchall()
     conn.close()
     if not rows:
-        return {"question": question, "answer": "Your book is empty. Upload a page or save a note first.", "source_chunks": []}
+        return {"question": question, "answer": "Your book is empty. Upload a page or save a note first.", "source_chunks": [], "signatures": []}
 
     all_chunks = [f"[{r[3]}] {r[1]}" if r[3] else r[1] for r in rows]
     words = set(re.findall(r"[a-z0-9]+", question.lower()))
@@ -224,11 +246,19 @@ Records:
 Question: {question}"""
     models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"] if words & complex_words else ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     response = generate(prompt, models=models)
-    return {"question": question, "answer": response.text, "source_chunks": matched[:5]}
+
+    conn = db()
+    sig_rows = conn.execute("SELECT name, amount, signature, created FROM signatures ORDER BY id DESC").fetchall()
+    conn.close()
+    sigs = [{"name": r[0], "amount": r[1], "signature": r[2], "created": r[3]}
+            for r in sig_rows if r[0].lower() in question.lower()][:3]
+    return {"question": question, "answer": response.text, "source_chunks": matched[:5], "signatures": sigs}
 
 @app.get("/clear")
 def clear():
-    conn = db(); conn.execute("DELETE FROM chunks"); conn.execute("DELETE FROM uploads"); conn.commit(); conn.close()
+    conn = db()
+    conn.execute("DELETE FROM chunks"); conn.execute("DELETE FROM uploads"); conn.execute("DELETE FROM signatures")
+    conn.commit(); conn.close()
     return {"message": "Book cleared", "chunks_saved": 0}
 
 if __name__ == "__main__":

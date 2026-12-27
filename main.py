@@ -5,6 +5,7 @@ import math
 import hashlib
 import sqlite3
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -15,6 +16,10 @@ from google.genai import types
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+LAGOS = ZoneInfo("Africa/Lagos")
+
+def today():
+    return datetime.now(LAGOS).date()
 
 def generate(contents, models=None):
     if models is None:
@@ -82,11 +87,10 @@ def save_chunks(conn, filename, chunks):
     existing = {r[0].strip().lower() for r in conn.execute("SELECT text FROM chunks")}
     chunks = [c for c in chunks if c.strip().lower() not in existing]
     vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
-    today = str(date.today())
     for i, chunk in enumerate(chunks):
         vec = json.dumps(vectors[i]) if vectors else None
         conn.execute("INSERT INTO chunks (filename, text, embedding, created) VALUES (?, ?, ?, ?)",
-                     (filename, chunk, vec, today))
+                     (filename, chunk, vec, str(today())))
     return len(chunks)
 
 @app.get("/")
@@ -106,7 +110,7 @@ def upload_page(file: UploadFile = File(...)):
         buffer.write(file_bytes)
     name = file.filename.lower()
     mime = "application/pdf" if name.endswith(".pdf") else "image/png" if name.endswith(".png") else "image/webp" if name.endswith(".webp") else "image/jpeg"
-    prompt = f"""Today is {date.today()}. Read this document carefully, including handwriting.
+    prompt = f"""Today is {today()}. Read this document carefully, including handwriting.
 Do NOT summarize. Extract ALL text and ALL records exactly as written.
 Write ONE record or ONE idea per line.
 For provision book use: Date | Customer | Item | Quantity | Price | Total | Paid/Credit
@@ -151,10 +155,11 @@ def save_signature(data: SignatureIn):
     conn = db()
     vecs = embed([text], "RETRIEVAL_DOCUMENT")
     cur = conn.execute("INSERT INTO chunks (filename, text, embedding, created) VALUES (?, ?, ?, ?)",
-                       ("signed", text, json.dumps(vecs[0]) if vecs else None, str(date.today())))
+                       ("signed", text, json.dumps(vecs[0]) if vecs else None, str(today())))
     record_id = cur.lastrowid
     conn.execute("INSERT INTO signatures (name, amount, signature, created, record_id, kind) VALUES (?, ?, ?, ?, ?, ?)",
-                 (name, amount, data.signature, datetime.now().strftime("%Y-%m-%d %H:%M"), record_id, kind))
+                 (name, amount, data.signature,
+                  datetime.now(LAGOS).strftime("%Y-%m-%d %H:%M"), record_id, kind))
     conn.commit(); conn.close()
     return {"message": "Record and signature saved", "record": text, "record_id": record_id}
 
@@ -241,7 +246,7 @@ def ask(question: str):
     else:
         top = matched[:20] or [t for _, _, _, t in ranked[:10]]
 
-    prompt = f"""You are a smart assistant for a shop owner's book. Today is {date.today()}.
+    prompt = f"""You are a smart assistant for a shop owner's book. Today is {today()}.
 Answer using ONLY the records below. Never invent records, amounts, dates, or phone numbers.
 Each record starts with [date saved] for your reference only.
 Records can be anything: sales, loan, notes, phone, meeting, price, reminder, CV, document.

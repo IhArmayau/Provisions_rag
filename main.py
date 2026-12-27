@@ -11,7 +11,15 @@ from google.genai import types
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-# Light database, saved inside chroma_db folder (your Fly volume)
+def generate(contents):
+    last_error = None
+    for model in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]:
+        try:
+            return client.models.generate_content(model=model, contents=contents)
+        except Exception as e:
+            last_error = e
+    raise last_error
+
 os.makedirs("chroma_db", exist_ok=True)
 os.makedirs("uploads", exist_ok=True)
 
@@ -41,8 +49,7 @@ def home():
 @app.post("/upload-page")
 def upload_page(file: UploadFile = File(...)):
     file_bytes = file.file.read()
-    path = f"uploads/{file.filename}"
-    with open(path, "wb") as buffer:
+    with open(f"uploads/{file.filename}", "wb") as buffer:
         buffer.write(file_bytes)
 
     name = file.filename.lower()
@@ -65,18 +72,13 @@ Use context to infer unclear handwriting, names, words, and numbers.
 Never write [unclear]. Always give your best reading.
 Check every number carefully, including commas and zeros."""
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash",
-        contents=[types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt]
-    )
+    response = generate([types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt])
     text = response.text or ""
     chunks = chunk_text(text)
 
     conn = db()
-    conn.executemany(
-        "INSERT INTO chunks (filename, text) VALUES (?, ?)",
-        [(file.filename, chunk) for chunk in chunks]
-    )
+    conn.executemany("INSERT INTO chunks (filename, text) VALUES (?, ?)",
+                     [(file.filename, chunk) for chunk in chunks])
     conn.commit()
     conn.close()
 
@@ -89,20 +91,14 @@ def ask(question: str):
     conn.close()
     all_chunks = [row[0] for row in rows]
 
-    # RETRIEVE: score chunks by matching words
     words = set(re.findall(r"[a-z0-9]+", question.lower()))
-    stop = {"how", "much", "did", "the", "is", "what", "who", "when", "for", "and"}
-    words = words - stop
+    words = words - {"how","much","did","the","is","what","who","when","for","and"}
 
     def score(chunk):
-        chunk_words = set(re.findall(r"[a-z0-9]+", chunk.lower()))
-        return len(words & chunk_words)
+        return len(words & set(re.findall(r"[a-z0-9]+", chunk.lower())))
 
     ranked = sorted(all_chunks, key=score, reverse=True)
-    top = [c for c in ranked if score(c) > 0][:10]
-    if not top:
-        top = ranked[:10]
-
+    top = [c for c in ranked if score(c) > 0][:10] or ranked[:10]
     context = "\n".join(top)
 
     prompt = f"""Answer the question using ONLY the records below.
@@ -113,10 +109,7 @@ Records:
 
 Question: {question}"""
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
+    response = generate(prompt)
     return {"question": question, "answer": response.text, "source_chunks": top}
 
 @app.get("/clear")

@@ -7,6 +7,7 @@ import shutil
 import uuid
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -36,7 +37,7 @@ def chunk_text(text):
 
 @app.get("/")
 def home():
-    return {"message": "Provision RAG is working", "chunks_saved": collection.count()}
+    return FileResponse("index.html")
 
 @app.post("/upload-page")
 async def upload_page(file: UploadFile = File(...)):

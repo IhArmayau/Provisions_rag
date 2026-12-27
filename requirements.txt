@@ -5,3 +5,4 @@ python-dotenv
 google-genai
 chromadb
 pysqlite3-binary
+tokenizers==0.20.3

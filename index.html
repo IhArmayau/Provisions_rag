@@ -14,7 +14,7 @@ header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.85;font-size:
 .stat b{font-size:26px;color:#0f3d24;display:block}.stat span{font-size:13px;color:#667}
 .card{background:#fff;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 .card h2{margin:0 0 4px;font-size:18px}.sub{color:#667;font-size:13px;margin:0 0 14px}
-input,textarea{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:10px;font-size:16px;font-family:inherit}
+input,textarea,select{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
 textarea{min-height:84px;resize:vertical}::placeholder{color:#9aa7a0}
 button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
 button:active{opacity:.85}button:disabled{background:#9db8a6}
@@ -58,12 +58,16 @@ footer{text-align:center;color:#889;font-size:12px;padding:8px 0 24px}
   </div>
 
   <div class="card">
-    <h2>✍️ Debtor Signature</h2><p class="sub">Debtor signs with finger to confirm debt or payment.</p>
+    <h2>✍️ Signed Debt / Payment</h2><p class="sub">One save creates the record and links debtor signature to it.</p>
     <input id="sigName" placeholder="Debtor name, e.g. Kabiru">
-    <input id="sigAmount" placeholder="Amount, e.g. 50,000" style="margin-top:10px">
+    <input id="sigAmount" placeholder="Amount, e.g. 50,000" inputmode="numeric" style="margin-top:10px">
+    <select id="sigKind" style="margin-top:10px">
+      <option value="loan">Loan / Bashi</option>
+      <option value="paid">Payment / Biya</option>
+    </select>
     <canvas id="sigPad" width="600" height="200" style="width:100%;height:160px;border:1px dashed #9db8a6;border-radius:12px;background:#fff;margin-top:12px;touch-action:none"></canvas>
     <button class="secondary" onclick="clearSig()">Clear Signature</button>
-    <button id="sigBtn" onclick="saveSig()">Save Signature</button>
+    <button id="sigBtn" onclick="saveSig()">Save Record + Signature</button>
     <div id="sigList" style="margin-top:14px"></div>
   </div>
 
@@ -115,7 +119,7 @@ async function refresh(){
     document.getElementById('totalPages').textContent=s.pages_uploaded;
     const d=await(await fetch('/records?limit=20')).json();
     const fmt=x=>x?new Date(x).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
-    const src=x=>x==='typed'?'Typed note':'Uploaded page';
+    const src=x=>x==='typed'?'Typed note':x==='signed'?'✍️ Signed record':'Uploaded page';
     document.getElementById('records').innerHTML=d.records.length?d.records.map(r=>
       `<div class="record"><div>${escapeHtml(r.text)}<small>${src(r.source)} • ${fmt(r.date_saved)}</small></div>
        <button class="del" title="Delete" onclick="del(${r.id})">🗑</button></div>`).join(''):'No records yet.';
@@ -163,14 +167,14 @@ async function ask(){
   try{
     const d=await(await fetch('/ask?question='+encodeURIComponent(q))).json();
     result.innerHTML=formatAnswer(d.answer)+
-      ((d.signatures||[]).map(s=>`<div style="margin-top:12px"><strong>✍️ ${escapeHtml(s.name)}${s.amount?' • ₦'+escapeHtml(s.amount):''}</strong><br><img src="${s.signature}" style="width:220px;max-width:100%;border:1px solid #dcfce7;border-radius:10px;background:#fff"><br><small style="color:#667">${escapeHtml(s.created)}</small></div>`).join(''))+
+      ((d.signatures||[]).map(s=>`<div style="margin-top:12px"><strong>✍️ ${escapeHtml(s.record||s.name)}</strong><br><img src="${s.signature}" style="width:220px;max-width:100%;border:1px solid #dcfce7;border-radius:10px;background:#fff"><br><small style="color:#667">${escapeHtml(s.created)}</small></div>`).join(''))+
       ((d.source_chunks||[]).length
         ?`<details style="margin-top:14px"><summary style="color:#14532d;font-weight:600">View source records (${d.source_chunks.length})</summary><div style="margin-top:10px;color:#445;font-size:14px;line-height:1.7">${d.source_chunks.map(formatSource).join('<br>')}</div></details>`
         :'');
   }catch(e){result.textContent='Ask failed. Check connection and try again.';}
   busy('askBtn',false,'Ask');
 }
-async function del(id){if(!confirm('Delete this record?'))return;await fetch('/delete/'+id);refresh();}
+async function del(id){if(!confirm('Delete this record?'))return;await fetch('/delete/'+id);refresh();loadSigs();}
 async function clearBook(){
   if(!confirm('Delete ALL records? This cannot be undone.'))return;
   const d=await(await fetch('/clear')).json();result.textContent=d.message;refresh();loadSigs();
@@ -187,23 +191,25 @@ function clearSig(){ctx.clearRect(0,0,pad.width,pad.height);hasSig=false;}
 async function saveSig(){
   const name=document.getElementById('sigName').value.trim();
   const amount=document.getElementById('sigAmount').value.trim();
-  if(!name||!hasSig){result.textContent='Enter debtor name and collect signature first.';return;}
+  const kind=document.getElementById('sigKind').value;
+  if(!name||!amount||!hasSig){result.textContent='Enter name, amount, and collect signature first.';return;}
   busy('sigBtn',true,'Saving...');
   try{
     const r=await fetch('/signature',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name,amount,signature:pad.toDataURL('image/png')})});
+      body:JSON.stringify({name,amount,kind,signature:pad.toDataURL('image/png')})});
     if(!r.ok)throw new Error();
-    result.textContent='✅ Signature saved for '+name+(amount?' • ₦'+amount:'');
+    const d=await r.json();
+    result.textContent='✅ Saved: '+d.record;
     clearSig();document.getElementById('sigName').value='';document.getElementById('sigAmount').value='';
-    loadSigs();
-  }catch(e){result.textContent='Signature save failed. Did you update main.py?';}
-  busy('sigBtn',false,'Save Signature');
+    refresh();loadSigs();
+  }catch(e){result.textContent='Save failed. Did you update main.py?';}
+  busy('sigBtn',false,'Save Record + Signature');
 }
 async function loadSigs(){
   try{
     const d=await(await fetch('/signatures')).json();
     document.getElementById('sigList').innerHTML=(d.signatures||[]).map(s=>
-      `<div class="record"><div><strong>${escapeHtml(s.name)}</strong>${s.amount?' • ₦'+escapeHtml(s.amount):''}<small>${escapeHtml(s.created)}</small></div>
+      `<div class="record"><div><strong>${escapeHtml(s.record||s.name)}</strong><small>${escapeHtml(s.created)}</small></div>
        <img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid #eef2f0;border-radius:8px;background:#fff"></div>`).join('');
   }catch(e){}
 }

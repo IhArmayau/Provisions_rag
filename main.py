@@ -99,30 +99,80 @@ Check every number carefully, including commas and zeros."""
 @app.get("/ask")
 def ask(question: str):
     conn = db()
-    rows = conn.execute("SELECT text FROM chunks").fetchall()
+    rows = conn.execute("SELECT text FROM chunks ORDER BY id").fetchall()
     conn.close()
     all_chunks = [row[0] for row in rows]
 
-    words = set(re.findall(r"[a-z0-9]+", question.lower()))
-    words = words - {"how","much","did","the","is","what","who","when","for","and"}
+    q = question.lower()
+    words = set(re.findall(r"[a-z0-9]+", q))
+    words = words - {"how","much","did","the","is","what","who","when","for","and","me","show","tell","all","any"}
+
+    # Understand similar words
+    synonyms = {
+        "loan": {"loan","borrow","credit","debt","owe","owes"},
+        "borrow": {"loan","borrow","credit","debt","owe","owes"},
+        "credit": {"loan","borrow","credit","debt","owe","owes"},
+        "debt": {"loan","borrow","credit","debt","owe","owes"},
+        "owe": {"loan","borrow","credit","debt","owe","owes"},
+        "pay": {"pay","paid","give","gave","payment"},
+        "paid": {"pay","paid","give","gave","payment"},
+        "buy": {"buy","bought","purchase","sold","sale"},
+        "bought": {"buy","bought","purchase","sold","sale"},
+    }
+    search_words = set(words)
+    for w in list(words):
+        search_words |= synonyms.get(w, set())
 
     def score(chunk):
-        return len(words & set(re.findall(r"[a-z0-9]+", chunk.lower())))
+        return len(search_words & set(re.findall(r"[a-z0-9]+", chunk.lower())))
 
     ranked = sorted(all_chunks, key=score, reverse=True)
-    top = [c for c in ranked if score(c) > 0][:10] or ranked[:10]
+    matched = [c for c in ranked if score(c) > 0]
+
+    # Complex / calculation questions need many records
+    complex_words = {"total","calculate","sum","add","minus","balance","remaining","left",
+                     "compare","difference","more","less","highest","lowest","biggest",
+                     "everyone","all","list","who","owe","owes","debt","profit","today","yesterday"}
+    if words & complex_words or len(words) <= 1:
+        # Name alone, or total/list question: give matched first, plus all records if book is small
+        top = matched[:50] if matched else all_chunks[:50]
+        if len(all_chunks) <= 200:
+            top = all_chunks
+    else:
+        top = matched[:20] or ranked[:10]
+
     context = "\n".join(top)
 
-    prompt = f"""Answer the question using ONLY the records below.
-If answer is not in records, say: I did not find it in the book.
+    prompt = f"""You are a smart assistant for a provision shop book.
+Answer using ONLY the records below. Never invent records or amounts.
+
+Rules:
+- If question is just a name, list ALL records about that person and calculate their total.
+- For calculations: show each amount, show addition/subtraction, then final total clearly.
+  Example: 50,000 + 30,000 = 80,000
+- Understand similar meanings: loan = borrow = credit = debt = owe.
+  Paid = pay = give money back. Buy = bought.
+- For balance: money borrowed/credit MINUS money paid/given back.
+- For compare/highest/lowest: check all given records carefully.
+- If date/time is in records, use it. If not, say date not in book.
+- Answer in same language as question. If question is Hausa, answer in Hausa.
+- Be short and clear. Use commas in numbers, example 50,000.
+- Only say "I did not find it in the book" if truly no relevant record exists.
+  If records exist, answer from them, do not refuse.
 
 Records:
 {context}
 
 Question: {question}"""
 
-    response = generate(prompt, models=["gemini-3.5-flash-lite", "gemini-3.5-flash"])
-    return {"question": question, "answer": response.text, "source_chunks": top}
+    # Complex calculation: stronger model. Simple question: fast model.
+    if words & complex_words:
+        models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+    else:
+        models = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+
+    response = generate(prompt, models=models)
+    return {"question": question, "answer": response.text, "source_chunks": top[:10]}
 
 @app.get("/clear")
 def clear():

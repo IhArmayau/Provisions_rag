@@ -51,12 +51,17 @@ def db():
     conn = sqlite3.connect("chroma_db/book.db")
     conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT, created TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS uploads (hash TEXT PRIMARY KEY, filename TEXT)")
-    conn.execute("CREATE TABLE IF NOT EXISTS signatures (id INTEGER PRIMARY KEY, name TEXT, amount TEXT, signature TEXT, created TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS signatures (id INTEGER PRIMARY KEY, name TEXT, amount TEXT, signature TEXT, created TEXT, record_id INTEGER, kind TEXT)")
     cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
     if "embedding" not in cols:
         conn.execute("ALTER TABLE chunks ADD COLUMN embedding TEXT")
     if "created" not in cols:
         conn.execute("ALTER TABLE chunks ADD COLUMN created TEXT")
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(signatures)")]
+    if "record_id" not in cols:
+        conn.execute("ALTER TABLE signatures ADD COLUMN record_id INTEGER")
+    if "kind" not in cols:
+        conn.execute("ALTER TABLE signatures ADD COLUMN kind TEXT")
     return conn
 
 app = FastAPI(title="SmartBook")
@@ -132,23 +137,32 @@ def add_text_get(text: str):
 class SignatureIn(BaseModel):
     name: str
     amount: str = ""
+    kind: str = "loan"
     signature: str
 
 @app.post("/signature")
 def save_signature(data: SignatureIn):
+    name, amount = data.name.strip(), data.amount.strip()
+    kind = data.kind.strip().lower() if data.kind.strip().lower() in ("loan", "paid") else "loan"
+    text = f"{name} {kind} {amount} (signed)" if amount else f"{name} {kind} (signed)"
     conn = db()
-    conn.execute("INSERT INTO signatures (name, amount, signature, created) VALUES (?, ?, ?, ?)",
-                 (data.name.strip(), data.amount.strip(), data.signature,
-                  datetime.now().strftime("%Y-%m-%d %H:%M")))
+    vecs = embed([text], "RETRIEVAL_DOCUMENT")
+    cur = conn.execute("INSERT INTO chunks (filename, text, embedding, created) VALUES (?, ?, ?, ?)",
+                       ("signed", text, json.dumps(vecs[0]) if vecs else None, str(date.today())))
+    record_id = cur.lastrowid
+    conn.execute("INSERT INTO signatures (name, amount, signature, created, record_id, kind) VALUES (?, ?, ?, ?, ?, ?)",
+                 (name, amount, data.signature, datetime.now().strftime("%Y-%m-%d %H:%M"), record_id, kind))
     conn.commit(); conn.close()
-    return {"message": "Signature saved"}
+    return {"message": "Record and signature saved", "record": text, "record_id": record_id}
 
 @app.get("/signatures")
 def signatures(limit: int = 20):
     conn = db()
-    rows = conn.execute("SELECT id, name, amount, signature, created FROM signatures ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    rows = conn.execute("""SELECT s.id, s.name, s.amount, s.signature, s.created, s.kind, s.record_id, c.text
+        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id ORDER BY s.id DESC LIMIT ?""", (limit,)).fetchall()
     conn.close()
-    return {"signatures": [{"id": r[0], "name": r[1], "amount": r[2], "signature": r[3], "created": r[4]} for r in rows]}
+    return {"signatures": [{"id": r[0], "name": r[1], "amount": r[2], "signature": r[3],
+                            "created": r[4], "kind": r[5], "record_id": r[6], "record": r[7]} for r in rows]}
 
 @app.get("/records")
 def records(limit: int = 100):
@@ -159,7 +173,10 @@ def records(limit: int = 100):
 
 @app.get("/delete/{record_id}")
 def delete_record(record_id: int):
-    conn = db(); conn.execute("DELETE FROM chunks WHERE id=?", (record_id,)); conn.commit(); conn.close()
+    conn = db()
+    conn.execute("DELETE FROM signatures WHERE record_id=?", (record_id,))
+    conn.execute("DELETE FROM chunks WHERE id=?", (record_id,))
+    conn.commit(); conn.close()
     return {"message": "Record deleted"}
 
 @app.get("/stats")
@@ -248,9 +265,10 @@ Question: {question}"""
     response = generate(prompt, models=models)
 
     conn = db()
-    sig_rows = conn.execute("SELECT name, amount, signature, created FROM signatures ORDER BY id DESC").fetchall()
+    sig_rows = conn.execute("""SELECT s.name, s.amount, s.signature, s.created, s.kind, c.text
+        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id ORDER BY s.id DESC""").fetchall()
     conn.close()
-    sigs = [{"name": r[0], "amount": r[1], "signature": r[2], "created": r[3]}
+    sigs = [{"name": r[0], "amount": r[1], "signature": r[2], "created": r[3], "kind": r[4], "record": r[5]}
             for r in sig_rows if r[0].lower() in question.lower()][:3]
     return {"question": question, "answer": response.text, "source_chunks": matched[:5], "signatures": sigs}
 

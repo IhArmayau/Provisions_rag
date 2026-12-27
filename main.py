@@ -1,3 +1,7 @@
+import pysqlite3
+import sys
+sys.modules["sqlite3"] = pysqlite3
+
 import os
 import shutil
 import uuid
@@ -95,3 +99,7 @@ def clear():
     chroma.delete_collection(name="provision_book")
     collection = chroma.get_or_create_collection(name="provision_book")
     return {"message": "Database cleared", "chunks_saved": collection.count()}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8080)

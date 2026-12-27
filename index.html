@@ -8,6 +8,7 @@ body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
 .card{background:white;max-width:600px;margin:20px auto;padding:20px;border-radius:16px;box-shadow:0 2px 10px #0002}
 h1{text-align:center;color:#14532d}
 button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#16a34a;color:white;font-size:17px}
+button.clear{background:#dc2626}
 input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ccc;border-radius:10px;font-size:16px}
 #result{white-space:pre-wrap;background:#f0fdf4;padding:14px;border-radius:10px;margin-top:14px;word-break:break-word}
 </style>
@@ -15,34 +16,43 @@ input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ccc;border
 <body>
 <div class="card">
 <h1>📒 Provision Book</h1>
-
 <h3>1. Upload page</h3>
 <input type="file" id="file" accept="image/*,.pdf">
 <button onclick="upload()">Upload Page</button>
-
 <h3>2. Ask question</h3>
 <input id="question" placeholder="How much loan did Musa take?">
 <button onclick="ask()">Ask</button>
-
-<div id="result">Ready v2</div>
+<button class="clear" onclick="clearBook()">Clear Book</button>
+<div id="result">Ready</div>
 </div>
-
 <script>
 const result = document.getElementById('result');
+
+async function compress(file){
+  if(!file.type.startsWith('image/')) return file;
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
+  return new File([blob], 'page.jpg', {type:'image/jpeg'});
+}
 
 async function upload(){
   const file = document.getElementById('file').files[0];
   if(!file){ result.textContent='Choose a photo first'; return; }
-  result.textContent='Uploading ' + file.name + ' (' + Math.round(file.size/1024) + ' KB), wait...';
+  result.textContent='Reading page, wait...';
   try{
+    const small = await compress(file);
     const form = new FormData();
-    form.append('file', file);
+    form.append('file', small);
     const r = await fetch('/upload-page', {method:'POST', body:form});
-    const text = await r.text();
-    result.textContent = 'Status ' + r.status + '\n\n' + text;
-  }catch(e){
-    result.textContent = 'Upload error: ' + e.message;
-  }
+    const d = await r.json();
+    if(!r.ok) throw new Error(JSON.stringify(d));
+    result.textContent = 'Saved ' + d.chunks_saved + ' records\n\n' + d.extracted_text;
+  }catch(e){ result.textContent='Upload error, try again: ' + e.message; }
 }
 
 async function ask(){
@@ -53,9 +63,14 @@ async function ask(){
     const r = await fetch('/ask?question=' + encodeURIComponent(q));
     const d = await r.json();
     result.textContent = d.answer + '\n\n--- Found records ---\n' + (d.source_chunks || []).join('\n');
-  }catch(e){
-    result.textContent = 'Ask error: ' + e.message;
-  }
+  }catch(e){ result.textContent='Ask error, try again: ' + e.message; }
+}
+
+async function clearBook(){
+  if(!confirm('Delete all records?')) return;
+  const r = await fetch('/clear');
+  const d = await r.json();
+  result.textContent = d.message;
 }
 </script>
 </body>

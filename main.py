@@ -1,27 +1,26 @@
-import pysqlite3
-import sys
-sys.modules["sqlite3"] = pysqlite3
-
 import os
-import shutil
-import uuid
+import re
+import sqlite3
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
-import chromadb
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-# RAG database, saved in folder chroma_db
-chroma = chromadb.PersistentClient(path="chroma_db")
-collection = chroma.get_or_create_collection(name="provision_book")
+# Light database, saved inside chroma_db folder (your Fly volume)
+os.makedirs("chroma_db", exist_ok=True)
+os.makedirs("uploads", exist_ok=True)
+
+def db():
+    conn = sqlite3.connect("chroma_db/book.db")
+    conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT)")
+    return conn
 
 app = FastAPI(title="Provision RAG")
-os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 def chunk_text(text):
@@ -40,13 +39,11 @@ def home():
     return FileResponse("index.html")
 
 @app.post("/upload-page")
-async def upload_page(file: UploadFile = File(...)):
+def upload_page(file: UploadFile = File(...)):
+    file_bytes = file.file.read()
     path = f"uploads/{file.filename}"
     with open(path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    with open(path, "rb") as f:
-        file_bytes = f.read()
+        buffer.write(file_bytes)
 
     name = file.filename.lower()
     if name.endswith(".pdf"):
@@ -68,30 +65,46 @@ Use context to infer unclear handwriting, names, words, and numbers.
 Never write [unclear]. Always give your best reading.
 Check every number carefully, including commas and zeros."""
 
-    # Stronger model for reading handwriting
     response = client.models.generate_content(
         model="gemini-3.5-flash",
         contents=[types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt]
     )
-    text = response.text
-
-    # CHUNK + SAVE to RAG database
+    text = response.text or ""
     chunks = chunk_text(text)
-    collection.add(
-        documents=chunks,
-        metadatas=[{"filename": file.filename} for _ in chunks],
-        ids=[str(uuid.uuid4()) for _ in chunks]
+
+    conn = db()
+    conn.executemany(
+        "INSERT INTO chunks (filename, text) VALUES (?, ?)",
+        [(file.filename, chunk) for chunk in chunks]
     )
+    conn.commit()
+    conn.close()
 
     return {"filename": file.filename, "chunks_saved": len(chunks), "extracted_text": text}
 
 @app.get("/ask")
 def ask(question: str):
-    # RETRIEVE: search book for relevant chunks
-    results = collection.query(query_texts=[question], n_results=5)
-    context = "\n".join(results["documents"][0])
+    conn = db()
+    rows = conn.execute("SELECT text FROM chunks").fetchall()
+    conn.close()
+    all_chunks = [row[0] for row in rows]
 
-    # GENERATE: answer only from book
+    # RETRIEVE: score chunks by matching words
+    words = set(re.findall(r"[a-z0-9]+", question.lower()))
+    stop = {"how", "much", "did", "the", "is", "what", "who", "when", "for", "and"}
+    words = words - stop
+
+    def score(chunk):
+        chunk_words = set(re.findall(r"[a-z0-9]+", chunk.lower()))
+        return len(words & chunk_words)
+
+    ranked = sorted(all_chunks, key=score, reverse=True)
+    top = [c for c in ranked if score(c) > 0][:10]
+    if not top:
+        top = ranked[:10]
+
+    context = "\n".join(top)
+
     prompt = f"""Answer the question using ONLY the records below.
 If answer is not in records, say: I did not find it in the book.
 
@@ -104,14 +117,15 @@ Question: {question}"""
         model="gemini-3.5-flash-lite",
         contents=prompt
     )
-    return {"question": question, "answer": response.text, "source_chunks": results["documents"][0]}
+    return {"question": question, "answer": response.text, "source_chunks": top}
 
 @app.get("/clear")
 def clear():
-    global collection
-    chroma.delete_collection(name="provision_book")
-    collection = chroma.get_or_create_collection(name="provision_book")
-    return {"message": "Database cleared", "chunks_saved": collection.count()}
+    conn = db()
+    conn.execute("DELETE FROM chunks")
+    conn.commit()
+    conn.close()
+    return {"message": "Database cleared", "chunks_saved": 0}
 
 if __name__ == "__main__":
     import uvicorn

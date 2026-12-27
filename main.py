@@ -2,13 +2,14 @@ import os
 import re
 import json
 import math
+import hmac
 import hashlib
 import sqlite3
-from datetime import date, datetime
+from datetime import datetime
 from zoneinfo import ZoneInfo
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from google import genai
@@ -17,9 +18,25 @@ from google.genai import types
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 LAGOS = ZoneInfo("Africa/Lagos")
+APP_PIN = os.getenv("APP_PIN", "").strip()
+
+# Persistent path: mount Fly volume at /data, or set DATABASE_PATH
+if os.getenv("DATABASE_PATH"):
+    DB_PATH = os.getenv("DATABASE_PATH")
+elif os.path.isdir("/data"):
+    DB_PATH = "/data/book.db"
+else:
+    os.makedirs("chroma_db", exist_ok=True)
+    DB_PATH = "chroma_db/book.db"
+
+os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
+os.makedirs("uploads", exist_ok=True)
 
 def today():
     return datetime.now(LAGOS).date()
+
+def now_str():
+    return datetime.now(LAGOS).strftime("%Y-%m-%d %H:%M")
 
 def generate(contents, models=None):
     if models is None:
@@ -33,6 +50,8 @@ def generate(contents, models=None):
     raise last_error
 
 def embed(texts, task):
+    if not texts:
+        return None
     try:
         result = client.models.embed_content(
             model="gemini-embedding-001",
@@ -49,28 +68,62 @@ def cosine(a, b):
     nb = math.sqrt(sum(y * y for y in b))
     return dot / (na * nb) if na and nb else 0
 
-os.makedirs("chroma_db", exist_ok=True)
-os.makedirs("uploads", exist_ok=True)
-
 def db():
-    conn = sqlite3.connect("chroma_db/book.db")
-    conn.execute("CREATE TABLE IF NOT EXISTS chunks (id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT, created TEXT)")
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("""CREATE TABLE IF NOT EXISTS chunks (
+        id INTEGER PRIMARY KEY, filename TEXT, text TEXT, embedding TEXT, created TEXT,
+        cancelled INTEGER DEFAULT 0, cancel_reason TEXT, cancelled_at TEXT)""")
     conn.execute("CREATE TABLE IF NOT EXISTS uploads (hash TEXT PRIMARY KEY, filename TEXT)")
-    conn.execute("CREATE TABLE IF NOT EXISTS signatures (id INTEGER PRIMARY KEY, name TEXT, amount TEXT, signature TEXT, created TEXT, record_id INTEGER, kind TEXT)")
-    cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
-    if "embedding" not in cols:
-        conn.execute("ALTER TABLE chunks ADD COLUMN embedding TEXT")
-    if "created" not in cols:
-        conn.execute("ALTER TABLE chunks ADD COLUMN created TEXT")
-    cols = [r[1] for r in conn.execute("PRAGMA table_info(signatures)")]
-    if "record_id" not in cols:
-        conn.execute("ALTER TABLE signatures ADD COLUMN record_id INTEGER")
-    if "kind" not in cols:
-        conn.execute("ALTER TABLE signatures ADD COLUMN kind TEXT")
+    conn.execute("""CREATE TABLE IF NOT EXISTS signatures (
+        id INTEGER PRIMARY KEY, name TEXT, amount TEXT, signature TEXT, created TEXT,
+        record_id INTEGER, kind TEXT, phone TEXT, item TEXT)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS pending_uploads (
+        token TEXT PRIMARY KEY, filename TEXT, hash TEXT, extracted_text TEXT, created TEXT)""")
+    # Migrations for old databases
+    chunk_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
+    for col, ddl in [("embedding", "TEXT"), ("created", "TEXT"),
+                     ("cancelled", "INTEGER DEFAULT 0"),
+                     ("cancel_reason", "TEXT"), ("cancelled_at", "TEXT")]:
+        if col not in chunk_cols:
+            conn.execute(f"ALTER TABLE chunks ADD COLUMN {col} {ddl}")
+    sig_cols = [r[1] for r in conn.execute("PRAGMA table_info(signatures)")]
+    for col in ("record_id", "kind", "phone", "item"):
+        if col not in sig_cols:
+            conn.execute(f"ALTER TABLE signatures ADD COLUMN {col} {'INTEGER' if col=='record_id' else 'TEXT'}")
     return conn
 
 app = FastAPI(title="SmartBook")
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
+# Optional PIN protection. Only active if APP_PIN env is set.
+@app.middleware("http")
+async def pin_guard(request: Request, call_next):
+    if not APP_PIN or request.url.path in ("/", "/health", "/login"):
+        return await call_next(request)
+    token = hashlib.sha256(APP_PIN.encode()).hexdigest()
+    if hmac.compare_digest(request.cookies.get("smartbook_auth", ""), token):
+        return await call_next(request)
+    if hmac.compare_digest(request.headers.get("x-app-pin", ""), APP_PIN):
+        return await call_next(request)
+    return JSONResponse({"error": "PIN required"}, status_code=401)
+
+class LoginIn(BaseModel):
+    pin: str
+
+@app.post("/login")
+def login(data: LoginIn):
+    if not APP_PIN:
+        return {"message": "PIN not enabled"}
+    if not hmac.compare_digest(data.pin.strip(), APP_PIN):
+        return JSONResponse({"error": "Wrong PIN"}, status_code=401)
+    token = hashlib.sha256(APP_PIN.encode()).hexdigest()
+    resp = JSONResponse({"message": "Logged in"})
+    resp.set_cookie("smartbook_auth", token, httponly=True, samesite="lax", max_age=60*60*24*30)
+    return resp
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "database": DB_PATH}
 
 def chunk_text(text):
     lines = [line.strip() for line in text.split("\n") if len(line.strip()) > 3]
@@ -84,7 +137,8 @@ def chunk_text(text):
     return chunks
 
 def save_chunks(conn, filename, chunks):
-    existing = {r[0].strip().lower() for r in conn.execute("SELECT text FROM chunks")}
+    existing = {r[0].strip().lower() for r in conn.execute(
+        "SELECT text FROM chunks WHERE COALESCE(cancelled,0)=0")}
     chunks = [c for c in chunks if c.strip().lower() not in existing]
     vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
     for i, chunk in enumerate(chunks):
@@ -93,44 +147,118 @@ def save_chunks(conn, filename, chunks):
                      (filename, chunk, vec, str(today())))
     return len(chunks)
 
+# ---------- Money parsing: deterministic totals, AI does not calculate ----------
+MONEY_RE = re.compile(r"^(.+?)\s+(loan|paid|payment|bashi|biya)\s+₦?([\d,]+)", re.I)
+
+def parse_money(text):
+    m = MONEY_RE.match(text or "")
+    if not m:
+        return None
+    kind = "paid" if m.group(2).lower() in ("paid", "payment", "biya") else "loan"
+    return {"name": m.group(1).strip(), "kind": kind,
+            "amount": int(m.group(3).replace(",", ""))}
+
+def debtors_summary(conn):
+    people = {}
+    rows = conn.execute(
+        "SELECT text, created FROM chunks WHERE COALESCE(cancelled,0)=0 ORDER BY id").fetchall()
+    for text, created in rows:
+        p = parse_money(text)
+        if not p:
+            continue
+        key = p["name"].lower()
+        d = people.setdefault(key, {"name": p["name"], "loan": 0, "paid": 0, "last": created})
+        d[p["kind"]] += p["amount"]
+        d["last"] = created
+    result = []
+    for d in people.values():
+        d["balance"] = d["loan"] - d["paid"]
+        result.append(d)
+    return sorted(result, key=lambda x: x["balance"], reverse=True)
+
 @app.get("/")
 def home():
     return FileResponse("index.html")
 
+@app.get("/debtors")
+def debtors():
+    conn = db(); data = debtors_summary(conn); conn.close()
+    owing = [d for d in data if d["balance"] > 0]
+    return {"debtors": data, "total_owed": sum(d["balance"] for d in owing),
+            "people_owing": len(owing)}
+
 @app.post("/upload-page")
-def upload_page(file: UploadFile = File(...)):
+def upload_page(file: UploadFile = File(...), review: bool = False):
     file_bytes = file.file.read()
+    if len(file_bytes) > 15 * 1024 * 1024:
+        return JSONResponse({"error": "File too large. Maximum 15MB."}, status_code=400)
+    name = (file.filename or "page.jpg").lower()
+    if not name.endswith((".pdf", ".png", ".webp", ".jpg", ".jpeg")):
+        return JSONResponse({"error": "Only photo or PDF allowed."}, status_code=400)
     file_hash = hashlib.sha256(file_bytes).hexdigest()
     conn = db()
     exists = conn.execute("SELECT filename FROM uploads WHERE hash=?", (file_hash,)).fetchone()
     if exists:
         conn.close()
-        return {"filename": file.filename, "chunks_saved": 0, "extracted_text": "This page was already uploaded."}
-    with open(f"uploads/{file.filename}", "wb") as buffer:
+        return {"filename": file.filename, "chunks_saved": 0,
+                "extracted_text": "This page was already uploaded."}
+    safe_name = file_hash[:16] + os.path.splitext(name)[1]
+    with open(f"uploads/{safe_name}", "wb") as buffer:
         buffer.write(file_bytes)
-    name = file.filename.lower()
-    mime = "application/pdf" if name.endswith(".pdf") else "image/png" if name.endswith(".png") else "image/webp" if name.endswith(".webp") else "image/jpeg"
+    mime = ("application/pdf" if name.endswith(".pdf") else
+            "image/png" if name.endswith(".png") else
+            "image/webp" if name.endswith(".webp") else "image/jpeg")
     prompt = f"""Today is {today()}. Read this document carefully, including handwriting.
 Do NOT summarize. Extract ALL text and ALL records exactly as written.
 Write ONE record or ONE idea per line.
+For debt records use exactly: Name loan amount  OR  Name paid amount
+Example: Musa loan 50,000
+Example: Musa paid 20,000
 For provision book use: Date | Customer | Item | Quantity | Price | Total | Paid/Credit
-For simple notes keep original form, example: Musa loan 50,000
 Include tables, numbers, phone numbers, times, and lists, one row per line.
 Use context to infer unclear handwriting, names, words, and numbers.
 Never write [unclear]. Always give your best reading.
 Check every number carefully, including commas and zeros."""
     response = generate([types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt])
     text = response.text or ""
-    saved = save_chunks(conn, file.filename, chunk_text(text))
-    conn.execute("INSERT INTO uploads (hash, filename) VALUES (?, ?)", (file_hash, file.filename))
+    if review:
+        # Review mode: nothing saved yet. Frontend shows text, owner edits, then confirms.
+        token = hashlib.sha256((file_hash + now_str()).encode()).hexdigest()[:24]
+        conn.execute("INSERT OR REPLACE INTO pending_uploads VALUES (?, ?, ?, ?, ?)",
+                     (token, safe_name, file_hash, text, now_str()))
+        conn.commit(); conn.close()
+        return {"needs_review": True, "token": token, "extracted_text": text, "chunks_saved": 0}
+    saved = save_chunks(conn, safe_name, chunk_text(text))
+    conn.execute("INSERT INTO uploads (hash, filename) VALUES (?, ?)", (file_hash, safe_name))
     conn.commit(); conn.close()
     return {"filename": file.filename, "chunks_saved": saved, "extracted_text": text}
+
+class ConfirmUploadIn(BaseModel):
+    token: str
+    text: str  # owner-reviewed, possibly edited text
+
+@app.post("/confirm-upload")
+def confirm_upload(data: ConfirmUploadIn):
+    conn = db()
+    row = conn.execute("SELECT filename, hash FROM pending_uploads WHERE token=?",
+                       (data.token,)).fetchone()
+    if not row:
+        conn.close()
+        return JSONResponse({"error": "Upload expired. Upload page again."}, status_code=404)
+    filename, file_hash = row
+    saved = save_chunks(conn, filename, chunk_text(data.text))
+    conn.execute("INSERT OR IGNORE INTO uploads (hash, filename) VALUES (?, ?)", (file_hash, filename))
+    conn.execute("DELETE FROM pending_uploads WHERE token=?", (data.token,))
+    conn.commit(); conn.close()
+    return {"chunks_saved": saved, "message": f"Saved {saved} records"}
 
 class TextIn(BaseModel):
     text: str
 
 @app.post("/add-text")
 def add_text_post(data: TextIn):
+    if not data.text.strip():
+        return JSONResponse({"error": "Text is empty"}, status_code=400)
     conn = db(); saved = save_chunks(conn, "typed", chunk_text(data.text)); conn.commit(); conn.close()
     return {"chunks_saved": saved, "extracted_text": data.text}
 
@@ -143,90 +271,141 @@ class SignatureIn(BaseModel):
     amount: str = ""
     kind: str = "loan"
     signature: str
+    phone: str = ""
+    item: str = ""
 
 @app.post("/signature")
 def save_signature(data: SignatureIn):
-    name, amount = data.name.strip(), data.amount.strip()
-    digits = re.sub(r"[^0-9]", "", amount)
-    if digits:
-        amount = f"{int(digits):,}"
+    name = data.name.strip()
+    digits = re.sub(r"[^0-9]", "", data.amount)
+    if not name:
+        return JSONResponse({"error": "Debtor name required"}, status_code=400)
+    if not digits or int(digits) <= 0:
+        return JSONResponse({"error": "Valid amount required"}, status_code=400)
+    if not data.signature.startswith("data:image/") or len(data.signature) > 2_000_000:
+        return JSONResponse({"error": "Valid signature required"}, status_code=400)
+    amount = f"{int(digits):,}"
     kind = data.kind.strip().lower() if data.kind.strip().lower() in ("loan", "paid") else "loan"
-    text = f"{name} {kind} {amount} (signed)" if amount else f"{name} {kind} (signed)"
+    item = data.item.strip()
+    text = f"{name} {kind} {amount} (signed)" + (f" - {item}" if item else "")
     conn = db()
     vecs = embed([text], "RETRIEVAL_DOCUMENT")
     cur = conn.execute("INSERT INTO chunks (filename, text, embedding, created) VALUES (?, ?, ?, ?)",
                        ("signed", text, json.dumps(vecs[0]) if vecs else None, str(today())))
     record_id = cur.lastrowid
-    conn.execute("INSERT INTO signatures (name, amount, signature, created, record_id, kind) VALUES (?, ?, ?, ?, ?, ?)",
-                 (name, amount, data.signature,
-                  datetime.now(LAGOS).strftime("%Y-%m-%d %H:%M"), record_id, kind))
-    conn.commit(); conn.close()
-    return {"message": "Record and signature saved", "record": text, "record_id": record_id}
+    conn.execute("""INSERT INTO signatures
+        (name, amount, signature, created, record_id, kind, phone, item)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+        (name, amount, data.signature, now_str(), record_id, kind,
+         data.phone.strip(), item))
+    conn.commit()
+    balance = next((d["balance"] for d in debtors_summary(conn)
+                    if d["name"].lower() == name.lower()), None)
+    conn.close()
+    return {"message": "Record and signature saved", "record": text,
+            "record_id": record_id, "balance": balance}
 
 @app.get("/signatures")
 def signatures(limit: int = 20):
     conn = db()
-    rows = conn.execute("""SELECT s.id, s.name, s.amount, s.signature, s.created, s.kind, s.record_id, c.text
-        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id ORDER BY s.id DESC LIMIT ?""", (limit,)).fetchall()
+    rows = conn.execute("""SELECT s.id, s.name, s.amount, s.signature, s.created, s.kind,
+        s.record_id, c.text, s.phone, s.item
+        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id
+        WHERE COALESCE(c.cancelled,0)=0 ORDER BY s.id DESC LIMIT ?""",
+        (min(limit, 100),)).fetchall()
     conn.close()
     return {"signatures": [{"id": r[0], "name": r[1], "amount": r[2], "signature": r[3],
-                            "created": r[4], "kind": r[5], "record_id": r[6], "record": r[7]} for r in rows]}
+                            "created": r[4], "kind": r[5], "record_id": r[6],
+                            "record": r[7], "phone": r[8], "item": r[9]} for r in rows]}
 
 @app.get("/records")
-def records(limit: int = 100):
+def records(limit: int = 100, include_cancelled: bool = False):
     conn = db()
-    rows = conn.execute("SELECT id, text, filename, created FROM chunks ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    where = "" if include_cancelled else "WHERE COALESCE(cancelled,0)=0"
+    rows = conn.execute(f"""SELECT id, text, filename, created, COALESCE(cancelled,0), cancel_reason
+        FROM chunks {where} ORDER BY id DESC LIMIT ?""", (min(limit, 2000),)).fetchall()
     conn.close()
-    return {"records": [{"id": r[0], "text": r[1], "source": r[2], "date_saved": r[3]} for r in rows]}
+    return {"records": [{"id": r[0], "text": r[1], "source": r[2], "date_saved": r[3],
+                         "cancelled": bool(r[4]), "cancel_reason": r[5]} for r in rows]}
+
+class CancelIn(BaseModel):
+    reason: str
+
+@app.post("/cancel/{record_id}")
+def cancel_record(record_id: int, data: CancelIn):
+    # Professional audit: never delete money records. Cancel with reason, history remains.
+    if not data.reason.strip():
+        return JSONResponse({"error": "Reason required"}, status_code=400)
+    conn = db()
+    cur = conn.execute("""UPDATE chunks SET cancelled=1, cancel_reason=?, cancelled_at=?
+        WHERE id=? AND COALESCE(cancelled,0)=0""",
+        (data.reason.strip(), now_str(), record_id))
+    conn.commit(); conn.close()
+    if cur.rowcount == 0:
+        return JSONResponse({"error": "Record not found or already cancelled"}, status_code=404)
+    return {"message": "Record cancelled. History kept for audit."}
 
 @app.get("/delete/{record_id}")
 def delete_record(record_id: int):
-    conn = db()
-    conn.execute("DELETE FROM signatures WHERE record_id=?", (record_id,))
-    conn.execute("DELETE FROM chunks WHERE id=?", (record_id,))
-    conn.commit(); conn.close()
-    return {"message": "Record deleted"}
+    return JSONResponse(
+        {"error": "Delete disabled. Use POST /cancel/{id} with reason."}, status_code=403)
 
 @app.get("/stats")
 def stats():
     conn = db()
-    total = conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
+    total = conn.execute(
+        "SELECT COUNT(*) FROM chunks WHERE COALESCE(cancelled,0)=0").fetchone()[0]
     pages = conn.execute("SELECT COUNT(*) FROM uploads").fetchone()[0]
+    data = debtors_summary(conn)
     conn.close()
-    return {"total_records": total, "pages_uploaded": pages}
+    owing = [d for d in data if d["balance"] > 0]
+    return {"total_records": total, "pages_uploaded": pages,
+            "total_owed": sum(d["balance"] for d in owing),
+            "people_owing": len(owing)}
+
+HAUSA_WORDS = {"nawa", "wane", "bashi", "biya", "karba", "karbi", "karɓa", "yaushe",
+               "jimla", "rage", "saura", "kudi", "kuɗi", "saya", "lamba", "farashi",
+               "yake", "da", "ne", "ce", "mai", "yawa", "nawa ne"}
 
 @app.get("/ask")
 def ask(question: str):
     conn = db()
-    rows = conn.execute("SELECT id, text, embedding, created FROM chunks ORDER BY id").fetchall()
+    rows = conn.execute("""SELECT id, text, embedding, created FROM chunks
+        WHERE COALESCE(cancelled,0)=0 ORDER BY id""").fetchall()
+    summary = debtors_summary(conn)
     missing = [(r[0], r[1]) for r in rows if not r[2]]
     if missing:
         vectors = embed([t for _, t in missing], "RETRIEVAL_DOCUMENT")
         if vectors:
             for (cid, _), vec in zip(missing, vectors):
-                conn.execute("UPDATE chunks SET embedding=? WHERE id=?", (json.dumps(vec), cid))
+                conn.execute("UPDATE chunks SET embedding=? WHERE id=?",
+                             (json.dumps(vec), cid))
             conn.commit()
-            rows = conn.execute("SELECT id, text, embedding, created FROM chunks ORDER BY id").fetchall()
+            rows = conn.execute("""SELECT id, text, embedding, created FROM chunks
+                WHERE COALESCE(cancelled,0)=0 ORDER BY id""").fetchall()
     conn.close()
     if not rows:
-        return {"question": question, "answer": "Your book is empty. Upload a page or save a note first.", "source_chunks": [], "signatures": []}
+        return {"question": question,
+                "answer": "Your book is empty. Upload a page or save a note first.",
+                "source_chunks": [], "signatures": []}
 
     all_chunks = [f"[{r[3]}] {r[1]}" if r[3] else r[1] for r in rows]
-    words = set(re.findall(r"[a-z0-9]+", question.lower()))
-    words -= {"how","much","did","the","is","what","who","when","for","and","me","show","tell","all","any","please","nawa","wane","yaushe","ya"}
-    loan = {"loan","borrow","credit","debt","owe","owes","bashi","karba","karbi","karɓa"}
-    paid = {"pay","paid","give","gave","payment","biya","bada"}
+    words = set(re.findall(r"[a-z0-9ɓɗƙ]+", question.lower()))
+    is_hausa = bool(words & HAUSA_WORDS)
+    search_words = set(words) - {"how", "much", "did", "the", "is", "what", "who",
+        "when", "for", "and", "me", "show", "tell", "all", "any", "please"}
+    loan = {"loan", "borrow", "credit", "debt", "owe", "owes", "bashi", "karba", "karbi", "karɓa"}
+    paid = {"pay", "paid", "give", "gave", "payment", "biya", "bada"}
     synonyms = {w: loan for w in loan}
     synonyms.update({w: paid for w in paid})
     synonyms.update({
-        "buy": {"buy","bought","purchase","sold","sale","saya"},
-        "bought": {"buy","bought","purchase","sold","sale","saya"},
-        "saya": {"buy","bought","purchase","sold","sale","saya"},
-        "phone": {"phone","number","call","lamba"},
-        "price": {"price","cost","farashi"},
+        "buy": {"buy", "bought", "purchase", "sold", "sale", "saya"},
+        "bought": {"buy", "bought", "purchase", "sold", "sale", "saya"},
+        "saya": {"buy", "bought", "purchase", "sold", "sale", "saya"},
+        "phone": {"phone", "number", "call", "lamba"},
+        "price": {"price", "cost", "farashi"},
     })
-    search_words = set(words)
-    for w in list(words):
+    for w in list(search_words):
         search_words |= synonyms.get(w, set())
 
     qvec_list = embed([question], "RETRIEVAL_QUERY")
@@ -240,53 +419,74 @@ def ask(question: str):
     ranked = sorted(scored, key=lambda x: x[0], reverse=True)
     matched = [t for s, k, v, t in ranked if k > 0 or v > 0.55]
 
-    complex_words = {"total","calculate","sum","add","minus","balance","remaining","left","compare","difference","more","less","highest","lowest","biggest","everyone","list","who","owe","owes","debt","profit","today","yesterday","summary","report","bashi","jimla"}
+    complex_words = {"total", "calculate", "sum", "add", "minus", "balance", "remaining",
+        "left", "compare", "difference", "more", "less", "highest", "lowest", "biggest",
+        "everyone", "list", "who", "owe", "owes", "debt", "profit", "today", "yesterday",
+        "summary", "report", "bashi", "jimla"}
     if words & complex_words or len(words) <= 1:
         top = all_chunks if len(all_chunks) <= 200 else (matched[:50] or all_chunks[:50])
     else:
         top = matched[:20] or [t for _, _, _, t in ranked[:10]]
 
+    # Deterministic totals computed by code. AI must use these exact numbers.
+    totals_text = "\n".join(
+        f"{d['name']}: loan ₦{d['loan']:,}, paid ₦{d['paid']:,}, balance ₦{d['balance']:,}"
+        for d in summary) or "No loan/payment records parsed."
+    language_rule = ("Question is Hausa. Answer ONLY in Hausa."
+                     if is_hausa else
+                     "Question is English. Answer ONLY in English. Do not use Hausa.")
+
     prompt = f"""You are a smart assistant for a shop owner's book. Today is {today()}.
 Answer using ONLY the records below. Never invent records, amounts, dates, or phone numbers.
 Each record starts with [date saved] for your reference only.
-Records can be anything: sales, loan, notes, phone, meeting, price, reminder, CV, document.
+
+VERIFIED TOTALS (calculated by system, trust these numbers exactly, do not recalculate):
+{totals_text}
 
 Rules:
-- Answer the question directly. Summarize in your own words.
-- Do NOT dump or copy all records. Do NOT repeat the record list.
-- Never write dates in [brackets]. Only mention date if user asks when, or for a loan/payment record. Format: 27 Dec 2026.
-- If question is just a name/topic, give a short summary of related records, not every line.
-- Example "Habibu skill": group skills with short bullets, e.g. AI/ML, Mobile, Backend.
-- Calculations: show each amount, show working, then final total. Example: 50,000 + 30,000 = 80,000
-- loan = borrow = credit = debt = owe = bashi = karba/karbi. Paid = biya. Buy = saya.
-- Balance = borrowed/credit MINUS paid.
-- Summary/report: group by person, give total loan, total paid, balance, highest debtor.
-- Answer in same language as question: Hausa question, Hausa answer. English, English.
-- Short, clear, professional. Commas in numbers. Maximum 10 lines unless user asks to list all.
-- Only say "I did not find it in the book" if truly no relevant record.
+- {language_rule}
+- Answer directly. Do NOT dump or copy all records.
+- Every money amount must have ₦ sign and commas. Example: ₦50,000
+- For balance questions, use VERIFIED TOTALS. Show loan, paid, then balance bold.
+- loan = borrow = credit = debt = owe = bashi = karba. Paid = biya. Buy = saya.
+- Summary/report: group by person using VERIFIED TOTALS, give highest debtor.
+- Never write dates in [brackets]. Format dates: 27 Dec 2026.
+- Short, clear, professional. Maximum 10 lines unless user asks to list all.
+- Only say not found if truly no relevant record.
 
 Records:
 {chr(10).join(top)}
 
 Question: {question}"""
-    models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"] if words & complex_words else ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    models = (["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+              if words & complex_words else
+              ["gemini-3.5-flash-lite", "gemini-3.5-flash"])
     response = generate(prompt, models=models)
 
     conn = db()
     sig_rows = conn.execute("""SELECT s.name, s.amount, s.signature, s.created, s.kind, c.text
-        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id ORDER BY s.id DESC""").fetchall()
+        FROM signatures s LEFT JOIN chunks c ON c.id = s.record_id
+        WHERE COALESCE(c.cancelled,0)=0 ORDER BY s.id DESC""").fetchall()
     conn.close()
-    sigs = [{"name": r[0], "amount": r[1], "signature": r[2], "created": r[3], "kind": r[4], "record": r[5]}
+    sigs = [{"name": r[0], "amount": r[1], "signature": r[2], "created": r[3],
+             "kind": r[4], "record": r[5]}
             for r in sig_rows if r[0].lower() in question.lower()][:3]
-    return {"question": question, "answer": response.text, "source_chunks": matched[:5], "signatures": sigs}
+    return {"question": question, "answer": response.text,
+            "source_chunks": matched[:5], "signatures": sigs}
 
 @app.get("/clear")
-def clear():
+def clear(request: Request):
+    # Disabled by default. Enable only with ALLOW_CLEAR=1 and correct PIN header.
+    if os.getenv("ALLOW_CLEAR") != "1":
+        return JSONResponse({"error": "Clear disabled for safety."}, status_code=403)
+    if not APP_PIN or not hmac.compare_digest(request.headers.get("x-app-pin", ""), APP_PIN):
+        return JSONResponse({"error": "PIN required"}, status_code=401)
     conn = db()
-    conn.execute("DELETE FROM chunks"); conn.execute("DELETE FROM uploads"); conn.execute("DELETE FROM signatures")
+    conn.execute("DELETE FROM chunks"); conn.execute("DELETE FROM uploads")
+    conn.execute("DELETE FROM signatures"); conn.execute("DELETE FROM pending_uploads")
     conn.commit(); conn.close()
     return {"message": "Book cleared", "chunks_saved": 0}
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8080)
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8080")))

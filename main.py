@@ -73,7 +73,6 @@ def chunk_text(text):
     return chunks
 
 def save_chunks(conn, filename, chunks):
-    # Stop exact duplicate records
     existing = {r[0].strip().lower() for r in conn.execute("SELECT text FROM chunks")}
     chunks = [c for c in chunks if c.strip().lower() not in existing]
     vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
@@ -202,17 +201,21 @@ def ask(question: str):
 
     prompt = f"""You are a smart assistant for a shop owner's book. Today is {date.today()}.
 Answer using ONLY the records below. Never invent records, amounts, dates, or phone numbers.
-Each record starts with [date saved] when available. Include that date in your answer when relevant.
-Records can be anything: sales, loan, notes, phone, meeting, price, reminder.
+Each record starts with [date saved] for your reference only.
+Records can be anything: sales, loan, notes, phone, meeting, price, reminder, CV, document.
 
 Rules:
-- If question is just a name/topic, list ALL related records and calculate total if money involved.
+- Answer the question directly. Summarize in your own words.
+- Do NOT dump or copy all records. Do NOT repeat the record list.
+- Never write dates in [brackets]. Only mention date if user asks when, or for a loan/payment record. Format: 27 Dec 2026.
+- If question is just a name/topic, give a short summary of related records, not every line.
+- Example "Habibu skill": group skills with short bullets, e.g. AI/ML, Mobile, Backend.
 - Calculations: show each amount, show working, then final total. Example: 50,000 + 30,000 = 80,000
 - loan = borrow = credit = debt = owe = bashi = karba/karbi. Paid = biya. Buy = saya.
 - Balance = borrowed/credit MINUS paid.
 - Summary/report: group by person, give total loan, total paid, balance, highest debtor.
 - Answer in same language as question: Hausa question, Hausa answer. English, English.
-- Short, clear, professional. Commas in numbers. Format dates like 27 Dec 2026.
+- Short, clear, professional. Commas in numbers. Maximum 10 lines unless user asks to list all.
 - Only say "I did not find it in the book" if truly no relevant record.
 
 Records:

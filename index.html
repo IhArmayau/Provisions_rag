@@ -1,77 +1,137 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Provision RAG</title>
+<title>SmartBook — Shop Records Assistant</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:20px}
-.card{background:white;max-width:600px;margin:20px auto;padding:20px;border-radius:16px;box-shadow:0 2px 10px #0002}
-h1{text-align:center;color:#14532d}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#16a34a;color:white;font-size:17px}
-button.clear{background:#dc2626}
-input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ccc;border-radius:10px;font-size:16px}
-#result{white-space:pre-wrap;background:#f0fdf4;padding:14px;border-radius:10px;margin-top:14px;word-break:break-word}
+*{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;background:#eef2f0;margin:0;color:#17211a}
+header{background:#0f3d24;color:#fff;padding:22px 18px;text-align:center}
+header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+.stat{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 10px #0001}
+.stat b{font-size:26px;color:#0f3d24;display:block}.stat span{font-size:13px;color:#667}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
+.card h2{margin:0 0 4px;font-size:18px}.sub{color:#667;font-size:13px;margin:0 0 14px}
+input,textarea{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:10px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button:active{opacity:.85}button:disabled{background:#9db8a6}
+button.secondary{background:#0f3d24}button.danger{background:#fff;color:#dc2626;border:1px solid #fecaca}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{width:auto;margin:0;padding:8px 12px;font-size:13px;background:#ecfdf5;color:#14532d;border:1px solid #bbf7d0}
+#result{white-space:pre-wrap;background:#f0fdf4;border:1px solid #dcfce7;padding:16px;border-radius:12px;margin-top:14px;line-height:1.55;word-break:break-word}
+.record{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f0;font-size:14px}
+.record small{color:#889;display:block;margin-top:2px}
+.del{width:auto;margin:0;padding:6px 10px;background:#fef2f2;color:#dc2626;font-size:13px;height:fit-content}
+footer{text-align:center;color:#889;font-size:12px;padding:8px 0 24px}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>📒 Provision Book</h1>
-<h3>1. Upload page</h3>
-<input type="file" id="file" accept="image/*,.pdf">
-<button onclick="upload()">Upload Page</button>
-<h3>2. Ask question</h3>
-<input id="question" placeholder="How much loan did Musa take?">
-<button onclick="ask()">Ask</button>
-<button class="clear" onclick="clearBook()">Clear Book</button>
-<div id="result">Ready</div>
+<header><h1>📒 SmartBook</h1><p>Upload your book. Type any note. Ask anything.</p></header>
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="totalRecords">–</b><span>Records saved</span></div>
+    <div class="stat"><b id="totalPages">–</b><span>Pages uploaded</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Upload Book Page</h2><p class="sub">Photo or PDF. Handwriting, receipts, notes, tables.</p>
+    <input type="file" id="file" accept="image/*,.pdf">
+    <button id="uploadBtn" onclick="upload()">Upload &amp; Save Page</button>
+  </div>
+
+  <div class="card">
+    <h2>Type a Note</h2><p class="sub">Any record: loan, phone, price, meeting, reminder. One per line.</p>
+    <textarea id="note" placeholder="Musa loan 50,000&#10;Fatima phone 0803...&#10;Rice price 85,000"></textarea>
+    <button class="secondary" id="noteBtn" onclick="addNote()">Save Note</button>
+  </div>
+
+  <div class="card">
+    <h2>Ask Your Book</h2><p class="sub">English or Hausa. Totals, balance, summary, search by meaning.</p>
+    <input id="question" placeholder="How much loan did Musa take?" onkeydown="if(event.key==='Enter')ask()">
+    <button id="askBtn" onclick="ask()">Ask</button>
+    <div class="chips">
+      <button class="chip" onclick="quick('Give me summary report')">📊 Summary</button>
+      <button class="chip" onclick="quick('Who owes the highest debt?')">💰 Highest debtor</button>
+      <button class="chip" onclick="quick('List everyone who owes money and total')">📋 All debtors</button>
+      <button class="chip" onclick="quick('Wane yake da bashi mafi yawa?')">🇳🇬 Hausa</button>
+    </div>
+    <div id="result">Ready. Upload a page or save a note to begin.</div>
+  </div>
+
+  <div class="card">
+    <h2>Recent Records</h2><p class="sub">Latest saved records. Delete removes only that record.</p>
+    <div id="records">Loading...</div>
+    <button class="danger" onclick="clearBook()">Clear Entire Book</button>
+  </div>
+  <footer>SmartBook • Hybrid AI Search • Keyword + Vector</footer>
 </div>
 <script>
-const result = document.getElementById('result');
-
+const result=document.getElementById('result');
+function busy(id,on,text){const b=document.getElementById(id);b.disabled=on;if(text)b.textContent=text;}
+async function refresh(){
+  try{
+    const s=await(await fetch('/stats')).json();
+    document.getElementById('totalRecords').textContent=s.total_records;
+    document.getElementById('totalPages').textContent=s.pages_uploaded;
+    const d=await(await fetch('/records?limit=20')).json();
+    document.getElementById('records').innerHTML=d.records.length?d.records.map(r=>
+      `<div class="record"><div>${escapeHtml(r.text)}<small>${escapeHtml(r.source||'')} ${r.date_saved?'• '+r.date_saved:''}</small></div>
+       <button class="del" onclick="del(${r.id})">Delete</button></div>`).join(''):'No records yet.';
+  }catch(e){document.getElementById('records').textContent='Could not load records.';}
+}
+function escapeHtml(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 async function compress(file){
-  if(!file.type.startsWith('image/')) return file;
-  const img = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
-  return new File([blob], 'page.jpg', {type:'image/jpeg'});
+  if(!file.type.startsWith('image/'))return file;
+  const img=await createImageBitmap(file);
+  const scale=Math.min(1,1600/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+  return new File([blob],'page.jpg',{type:'image/jpeg'});
 }
-
 async function upload(){
-  const file = document.getElementById('file').files[0];
-  if(!file){ result.textContent='Choose a photo first'; return; }
-  result.textContent='Reading page, wait...';
+  const file=document.getElementById('file').files[0];
+  if(!file){result.textContent='Choose a photo or PDF first.';return;}
+  busy('uploadBtn',true,'Reading page...');result.textContent='Reading page, please wait...';
   try{
-    const small = await compress(file);
-    const form = new FormData();
-    form.append('file', small);
-    const r = await fetch('/upload-page', {method:'POST', body:form});
-    const d = await r.json();
-    if(!r.ok) throw new Error(JSON.stringify(d));
-    result.textContent = 'Saved ' + d.chunks_saved + ' records\n\n' + d.extracted_text;
-  }catch(e){ result.textContent='Upload error, try again: ' + e.message; }
+    const form=new FormData();form.append('file',await compress(file));
+    const r=await fetch('/upload-page',{method:'POST',body:form});const d=await r.json();
+    if(!r.ok)throw new Error(JSON.stringify(d));
+    result.textContent='✅ Saved '+d.chunks_saved+' records\n\n'+d.extracted_text;refresh();
+  }catch(e){result.textContent='Upload failed. Check connection and try again.';}
+  busy('uploadBtn',false,'Upload & Save Page');
 }
-
+async function addNote(){
+  const text=document.getElementById('note').value.trim();
+  if(!text){result.textContent='Type a note first.';return;}
+  busy('noteBtn',true,'Saving...');
+  try{
+    const r=await fetch('/add-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    const d=await r.json();result.textContent='✅ Note saved ('+d.chunks_saved+' records)\n\n'+text;
+    document.getElementById('note').value='';refresh();
+  }catch(e){result.textContent='Save failed. Try again.';}
+  busy('noteBtn',false,'Save Note');
+}
+function quick(q){document.getElementById('question').value=q;ask();}
 async function ask(){
-  const q = document.getElementById('question').value;
-  if(!q){ result.textContent='Write a question first'; return; }
-  result.textContent='Searching book...';
+  const q=document.getElementById('question').value.trim();
+  if(!q){result.textContent='Write a question first.';return;}
+  busy('askBtn',true,'Searching...');result.textContent='Searching your book...';
   try{
-    const r = await fetch('/ask?question=' + encodeURIComponent(q));
-    const d = await r.json();
-    result.textContent = d.answer + '\n\n--- Found records ---\n' + (d.source_chunks || []).join('\n');
-  }catch(e){ result.textContent='Ask error, try again: ' + e.message; }
+    const d=await(await fetch('/ask?question='+encodeURIComponent(q))).json();
+    result.textContent=d.answer+'\n\n--- Source records ---\n'+(d.source_chunks||[]).join('\n');
+  }catch(e){result.textContent='Ask failed. Check connection and try again.';}
+  busy('askBtn',false,'Ask');
 }
-
+async function del(id){if(!confirm('Delete this record?'))return;await fetch('/delete/'+id);refresh();}
 async function clearBook(){
-  if(!confirm('Delete all records?')) return;
-  const r = await fetch('/clear');
-  const d = await r.json();
-  result.textContent = d.message;
+  if(!confirm('Delete ALL records? This cannot be undone.'))return;
+  const d=await(await fetch('/clear')).json();result.textContent=d.message;refresh();
 }
+refresh();
 </script>
 </body>
 </html>

@@ -3,90 +3,83 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b3520">
+<meta name="theme-color" content="#0b3d2e">
 <title>Yusif Ashafa Provision</title>
 <style>
-:root{--green:#0b3520;--green2:#14532d;--accent:#16a34a;--gold:#c9a227;--gold2:#f3d97b;--bg:#eef2f0;--ink:#17211a;--muted:#66736a;--line:#e2e8e4;--red:#dc2626}
+:root{--green:#0b3d2e;--green2:#14532d;--accent:#16a34a;--bg:#f6f7f6;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--red:#dc2626}
 *{box-sizing:border-box}body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);margin:0;color:var(--ink);padding-bottom:84px}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;font-weight:600}
 button:disabled{opacity:.45;cursor:not-allowed}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.provision{color:var(--gold);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:11px}
-.topbar .provision{color:var(--gold2)}
-.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#082a19,#14532d);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:3px solid var(--gold);box-shadow:0 4px 18px #0003}
-.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2c00;display:grid;place-items:center;font-weight:900;font-size:17px;letter-spacing:.5px;flex:none;box-shadow:inset 0 1px 0 #fff8}
-.topbar h1{font-size:20px;margin:0;flex:1;line-height:1.2;letter-spacing:.2px}
+.provision{color:var(--accent);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:11px}
+.topbar .provision{color:#86efac}
+.topbar{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px;box-shadow:0 4px 18px #0002}
+.logo{width:46px;height:46px;border-radius:14px;background:#fff;color:var(--green);display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+.topbar h1{font-size:20px;margin:0;flex:1;line-height:1.2}
 .topbar h1 .shop-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar small{display:block;font-weight:500;font-size:11px;margin-top:2px;color:#ffffffcc}
-.topbar small .page-name{letter-spacing:.4px}
 .icon-btn{width:42px;height:42px;background:#ffffff1f;color:#fff;display:grid;place-items:center;flex:none}
 .drawer{position:fixed;inset:0 auto 0 0;width:282px;background:#fff;z-index:40;transform:translateX(-105%);transition:.25s;padding:24px 18px;box-shadow:4px 0 24px #0003;overflow:auto}
 .drawer.open{transform:none}.overlay{position:fixed;inset:0;background:#0009;z-index:30;display:none}.overlay.open{display:block}
 .drawer-brand{display:flex;gap:12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.drawer-brand .logo{background:var(--green);color:#fff}
 .drawer h2{margin:0;color:var(--green);font-size:19px;line-height:1.25}.drawer p{color:var(--muted);font-size:12px;margin:4px 0 0}
-.menu-item{width:100%;text-align:left;background:#f4f7f5;color:var(--ink);padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;font-size:15px}
-.drawer-foot{margin-top:22px;color:#98a39b;font-size:11px;text-align:center;line-height:1.7}
-.wrap{max-width:680px;margin:0 auto;padding:16px}.page{display:none;animation:fade .18s ease}.page.active{display:block}
-@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.menu-item{width:100%;text-align:left;background:#f3f4f6;color:var(--ink);padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;font-size:15px}
+.drawer-foot{margin-top:22px;color:#9ca3af;font-size:11px;text-align:center;line-height:1.7}
+.wrap{max-width:680px;margin:0 auto;padding:16px}.page{display:none}.page.active{display:block}
 .greet{margin:2px 2px 12px}.greet b{font-size:17px}.greet span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#082a19,#166534);color:#fff;border-radius:22px;padding:24px;margin-bottom:12px;box-shadow:0 12px 28px #0b352040;border-bottom:3px solid var(--gold)}
-.hero:after{content:"YA";position:absolute;right:-8px;bottom:-34px;font-size:120px;font-weight:900;color:#ffffff10;letter-spacing:-6px}
+.hero{position:relative;overflow:hidden;background:var(--green);color:#fff;border-radius:22px;padding:24px;margin-bottom:12px;box-shadow:0 12px 28px #0b3d2e33}
+.hero:after{content:"YA";position:absolute;right:-8px;bottom:-34px;font-size:120px;font-weight:900;color:#ffffff10}
 .hero span{font-size:13px;opacity:.88;text-transform:uppercase;letter-spacing:1.2px}
-.hero b{display:block;font-size:40px;margin:6px 0 4px;letter-spacing:-.8px;position:relative;z-index:1}
-.hero small{opacity:.9;position:relative;z-index:1}
+.hero b{display:block;font-size:40px;margin:6px 0 4px;position:relative;z-index:1}.hero small{opacity:.9;position:relative;z-index:1}
 .quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
-.quick button{padding:13px 4px;background:#fff;color:#14532d;font-size:13px;box-shadow:0 2px 10px #0001}
+.quick button{padding:13px 4px;background:#fff;color:var(--green);font-size:13px;box-shadow:0 2px 10px #0001}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;border-top:3px solid var(--line)}
-.stat b{font-size:23px;display:block}.stat span{font-size:13px;color:var(--muted)}
-.stat.green{border-top-color:var(--accent)}.stat.green b{color:var(--accent)}
-.stat.red{border-top-color:var(--red)}.stat.red b{color:var(--red)}
+.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001}
+.stat b{font-size:23px;display:block;color:var(--ink)}.stat span{font-size:13px;color:var(--muted)}
+.stat.green b{color:var(--accent)}
 .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 .card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}
-.seeall{float:right;background:none;color:#16a34a;font-size:13px;padding:4px}
-input,textarea,select{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.seeall{float:right;background:none;color:var(--accent);font-size:13px;padding:4px}
+input,textarea,select{width:100%;padding:14px;border:1px solid #d1d5db;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus{outline:2px solid #bbf7d0;border-color:var(--accent)}
-textarea{min-height:110px;resize:vertical}::placeholder{color:#9aa7a0}
-.primary{width:100%;padding:15px;margin-top:12px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:16px;box-shadow:0 6px 16px #16a34a33}
+textarea{min-height:110px;resize:vertical}::placeholder{color:#9ca3af}
+.primary{width:100%;padding:15px;margin-top:12px;background:var(--accent);color:#fff;font-size:16px}
 .secondary{width:100%;padding:15px;margin-top:12px;background:var(--green);color:#fff;font-size:16px}
-.ghost{width:100%;padding:13px;margin-top:10px;background:#ecfdf5;color:#14532d;font-size:15px}
+.ghost{width:100%;padding:13px;margin-top:10px;background:#f0fdf4;color:var(--green2);font-size:15px}
 .danger-ghost{width:100%;padding:13px;margin-top:10px;background:#fff;color:var(--red);border:1px solid #fecaca;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{padding:9px 13px;font-size:13px;background:#ecfdf5;color:#14532d;border:1px solid #bbf7d0}
-.upload-box{display:block;border:2px dashed #86c79b;background:#f0fdf4;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;color:#14532d;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{padding:9px 13px;font-size:13px;background:#f3f4f6;color:var(--ink)}
+.upload-box{display:block;border:2px dashed #86c79b;background:#f0fdf4;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;color:var(--green2);font-weight:700}
 .upload-box small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.upload-box svg{width:40px;height:40px;margin-bottom:8px}
 #preview{display:none;width:100%;max-height:340px;object-fit:contain;border-radius:14px;border:1px solid var(--line);margin-top:12px;background:#fff}
 #reviewBox{display:none;margin-top:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:16px}
-#reviewBox h3{margin:0 0 4px;font-size:16px}#reviewBox p{color:var(--muted);font-size:13px;margin:0 0 10px;line-height:1.45}
 #reviewText{min-height:190px;font-size:15px;line-height:1.55}
-.ask-row{display:flex;gap:8px}.ask-row input{flex:1}.mic{width:52px;background:#ecfdf5;color:#14532d;display:grid;place-items:center}
-#result{white-space:pre-wrap;background:#f0fdf4;border:1px solid #dcfce7;padding:16px;border-radius:14px;margin-top:14px;line-height:1.65;word-break:break-word}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #eef2f0}
-.row:last-child{border-bottom:0}.row small{color:#88938b;display:block;margin-top:3px;font-size:12px}
-.amount{font-weight:800;white-space:nowrap}.amount.loan{color:var(--red)}.amount.paid{color:var(--accent)}
-.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#14532d;display:grid;place-items:center;font-weight:800;flex:none}
+.ask-row{display:flex;gap:8px}.ask-row input{flex:1}.mic{width:52px;background:#f3f4f6;color:var(--green);display:grid;place-items:center}
+#result{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);padding:16px;border-radius:14px;margin-top:14px;line-height:1.65;word-break:break-word}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f3f4f6}
+.row:last-child{border-bottom:0}.row small{color:#9ca3af;display:block;margin-top:3px;font-size:12px}
+.amount{font-weight:800;white-space:nowrap;color:var(--ink)}.amount.paid{color:var(--accent)}
+.avatar{width:42px;height:42px;border-radius:50%;background:#f3f4f6;color:#374151;display:grid;place-items:center;font-weight:800;flex:none}
 .person{display:flex;gap:12px;align-items:center;min-width:0}.person b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{text-align:center;color:var(--muted);padding:26px 10px;line-height:1.5}
-.toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.toggle button{padding:15px;background:#f4f7f5;color:var(--muted);font-size:16px;border:2px solid transparent}
-.toggle button.on-loan{background:#fef2f2;color:var(--red);border-color:#fecaca}.toggle button.on-paid{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.toggle button{padding:15px;background:#f3f4f6;color:var(--muted);font-size:16px;border:2px solid transparent}
+.toggle button.on-loan{background:#111827;color:#fff}.toggle button.on-paid{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
 .money{position:relative;margin-top:12px}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted)}.money input{padding-left:36px;font-weight:700}
 .sig-wrap{position:relative;margin-top:14px}
 #sigPad{width:100%;height:180px;border:1.5px dashed #9db8a6;border-radius:14px;background:#fff;touch-action:none;display:block}
-.sig-hint{position:absolute;inset:0;display:grid;place-items:center;color:#a7b3aa;font-weight:600;pointer-events:none;text-align:center;line-height:1.5}
-.sig-line{position:absolute;left:24px;right:24px;bottom:34px;border-top:1.5px solid #d4ddd7;pointer-events:none}
-.clear-link{background:none;color:var(--red);padding:8px 2px;font-size:14px}
-.field{margin-top:12px}
+.sig-hint{position:absolute;inset:0;display:grid;place-items:center;color:#9ca3af;font-weight:600;pointer-events:none;text-align:center}
+.sig-line{position:absolute;left:24px;right:24px;bottom:34px;border-top:1.5px solid #d1d5db;pointer-events:none}
+.clear-link{background:none;color:var(--red);padding:8px 2px;font-size:14px}.field{margin-top:12px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}
 .bottomnav button{padding:7px 2px;background:none;color:var(--muted);font-size:11px;display:grid;place-items:center;gap:3px}
-.bottomnav button.active{background:#dcfce7;color:#14532d}
-#toast{position:fixed;left:16px;right:16px;bottom:94px;z-index:60;background:#17211a;color:#fff;padding:14px 16px;border-radius:12px;display:none;box-shadow:0 8px 24px #0004;line-height:1.4}
-footer{text-align:center;color:#98a39b;font-size:11px;padding:8px 0;line-height:1.8}
-details summary{cursor:pointer;color:#14532d;font-weight:700}
-#lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#082a19,#14532d);display:none;place-items:center;padding:22px}
-.lock-card{background:#fff;border-radius:24px;padding:30px 24px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px #0006;border-bottom:4px solid var(--gold)}
-.lock-card .logo{margin:0 auto 14px;width:62px;height:62px;font-size:23px;border-radius:18px}
-.lock-card h2{margin:0;font-size:23px;color:var(--green);line-height:1.3}
-.lock-card .provision{font-size:12px;letter-spacing:4px}
-.lock-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.bottomnav button.active{background:#f0fdf4;color:var(--green)}
+#toast{position:fixed;left:16px;right:16px;bottom:94px;z-index:60;background:#111827;color:#fff;padding:14px 16px;border-radius:12px;display:none}
+footer{text-align:center;color:#9ca3af;font-size:11px;padding:8px 0;line-height:1.8}
+details summary{cursor:pointer;color:var(--green2);font-weight:700}
+#lock{position:fixed;inset:0;z-index:100;background:var(--green);display:none;place-items:center;padding:22px}
+.lock-card{background:#fff;border-radius:24px;padding:30px 24px;width:100%;max-width:380px;text-align:center}
+.lock-card .logo{margin:0 auto 14px;width:62px;height:62px;font-size:23px;border-radius:18px;background:var(--green);color:#fff}
+.lock-card h2{margin:0;font-size:23px;color:var(--green)}.lock-card p{color:var(--muted);font-size:13px}
 #pinInput{text-align:center;font-size:26px;letter-spacing:10px;font-weight:800}
 </style>
 </head>
@@ -101,438 +94,296 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
 <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></symbol>
-<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></symbol>
 </svg>
 
-<div id="lock">
-  <div class="lock-card">
-    <div class="logo">YA</div>
-    <h2>Yusif Ashafa<br><span class="provision">Provision</span></h2>
-    <p>Enter owner PIN to open the shop book.</p>
-    <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="8"
-      onkeydown="if(event.key==='Enter')unlock()">
-    <button class="primary" id="unlockBtn" onclick="unlock()">Open Book</button>
-  </div>
-</div>
+<div id="lock"><div class="lock-card">
+<div class="logo">YA</div><h2>Yusif Ashafa<br><span class="provision">Provision</span></h2>
+<p>Enter owner PIN to open the shop book.</p>
+<input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="8" onkeydown="if(event.key==='Enter')unlock()">
+<button class="primary" id="unlockBtn" onclick="unlock()">Open Book</button>
+</div></div>
 
 <header class="topbar">
-  <div class="logo" id="logo">YA</div>
-  <h1>
-    <span class="shop-main" id="shopName">Yusif Ashafa</span>
-    <small><span class="provision">Provision</span> &nbsp;•&nbsp; <span class="page-name" id="pageTitle">Dashboard</span></small>
-  </h1>
-  <button class="icon-btn" onclick="toggleMenu(true)" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+<button class="icon-btn" onclick="toggleMenu(true)" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+<div class="logo">YA</div>
+<h1><span class="shop-main" id="shopName">Yusif Ashafa</span>
+<small><span class="provision">Provision</span> • <span id="pageTitle">Dashboard</span></small></h1>
 </header>
 
 <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 <nav class="drawer" id="drawer">
-  <div class="drawer-brand">
-    <div class="logo">YA</div>
-    <div>
-      <h2 id="drawerShop">Yusif Ashafa<br><span class="provision">Provision</span></h2>
-      <p>Shop debt book</p>
-    </div>
-  </div>
-  <button class="menu-item" onclick="showPage('note')"><svg><use href="#i-note"/></svg>Type a Note</button>
-  <button class="menu-item" onclick="showPage('ask');quick('Give me summary report')"><svg><use href="#i-chart"/></svg>Summary Report</button>
-  <button class="menu-item" onclick="exportCSV()"><svg><use href="#i-download"/></svg>Backup / Export Records</button>
-  <button class="menu-item" onclick="showPage('settings')"><svg><use href="#i-settings"/></svg>Settings</button>
-  <div class="drawer-foot">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</div>
+<div class="drawer-brand"><div class="logo">YA</div><div>
+<h2 id="drawerShop">Yusif Ashafa<br><span class="provision">Provision</span></h2><p>Shop debt book</p></div></div>
+<button class="menu-item" onclick="showPage('note')"><svg><use href="#i-note"/></svg>Type a Note</button>
+<button class="menu-item" onclick="showPage('ask');quick('Give me summary report')"><svg><use href="#i-chart"/></svg>Summary Report</button>
+<button class="menu-item" onclick="exportCSV()"><svg><use href="#i-download"/></svg>Backup / Export Records</button>
+<button class="menu-item" onclick="showPage('settings')"><svg><use href="#i-settings"/></svg>Settings</button>
+<div class="drawer-foot">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</div>
 </nav>
 
 <div class="wrap">
-  <section class="page active" id="page-home">
-    <div class="greet"><b id="greeting">Welcome</b><span id="todayLine"></span></div>
-    <div class="hero"><span>Total debt outside</span><b id="totalOwed">₦0</b><small id="owedSub">Loading your book...</small></div>
-    <div class="quick">
-      <button onclick="showPage('signed');setKind('loan')">+ Add Loan</button>
-      <button onclick="showPage('signed');setKind('paid')">✓ Payment</button>
-      <button onclick="showPage('upload')">📷 Scan Page</button>
-    </div>
-    <div class="stats">
-      <div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
-      <div class="stat red"><b id="debtorCount">0</b><span>People owing</span></div>
-    </div>
-    <div class="card"><h2>Highest Debtors <button class="seeall" onclick="showPage('debtors')">See all →</button></h2><p class="sub">People with the biggest balance.</p><div id="topDebtors"><div class="empty">Loading...</div></div></div>
-    <div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p><div id="recent"><div class="empty">Loading...</div></div></div>
-  </section>
+<section class="page active" id="page-home">
+<div class="greet"><b id="greeting">Welcome</b><span id="todayLine"></span></div>
+<div class="hero"><span>Total debt outside</span><b id="totalOwed">₦0</b><small id="owedSub">Loading your book...</small></div>
+<div class="quick">
+<button onclick="showPage('signed');setKind('loan')">+ Add Loan</button>
+<button onclick="showPage('signed');setKind('paid')">✓ Payment</button>
+<button onclick="showPage('upload')">📷 Scan Page</button></div>
+<div class="stats">
+<div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
+<div class="stat"><b id="debtorCount">0</b><span>People owing</span></div></div>
+<div class="card"><h2>Highest Debtors <button class="seeall" onclick="showPage('debtors')">See all →</button></h2><p class="sub">People with the biggest balance.</p><div id="topDebtors"><div class="empty">Loading...</div></div></div>
+<div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p><div id="recent"><div class="empty">Loading...</div></div></div>
+</section>
 
-  <section class="page" id="page-ask"><div class="card">
-    <h2>Ask Your Book</h2><p class="sub">Ask in English or Hausa. Example: How much does Musa owe?</p>
-    <div class="ask-row">
-      <input id="question" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')ask()">
-      <button class="mic" onclick="voiceAsk()" aria-label="Speak"><svg><use href="#i-mic"/></svg></button>
-    </div>
-    <button class="primary" id="askBtn" onclick="ask()">Ask</button>
-    <div class="chips">
-      <button class="chip" onclick="quick('Give me summary report')">Summary</button>
-      <button class="chip" onclick="quick('Who owes the highest debt?')">Highest debtor</button>
-      <button class="chip" onclick="quick('List everyone who owes money and total')">All debtors</button>
-      <button class="chip" onclick="quick('Wane yake da bashi mafi yawa?')">Hausa</button>
-    </div>
-    <div id="result">Ready. Ask anything about your book.</div>
-    <button class="ghost" id="shareBtn" onclick="shareAnswer()" style="display:none">Share Answer to WhatsApp</button>
-  </div></section>
+<section class="page" id="page-ask"><div class="card">
+<h2>Ask Your Book</h2><p class="sub">Ask in English or Hausa. Example: How much does Musa owe?</p>
+<div class="ask-row"><input id="question" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')ask()">
+<button class="mic" onclick="voiceAsk()"><svg><use href="#i-mic"/></svg></button></div>
+<button class="primary" id="askBtn" onclick="ask()">Ask</button>
+<div class="chips">
+<button class="chip" onclick="quick('Give me summary report')">Summary</button>
+<button class="chip" onclick="quick('Who owes the highest debt?')">Highest debtor</button>
+<button class="chip" onclick="quick('List everyone who owes money and total')">All debtors</button>
+<button class="chip" onclick="quick('Wane yake da bashi mafi yawa?')">Hausa</button></div>
+<div id="result">Ready. Ask anything about your book.</div>
+<button class="ghost" id="shareBtn" onclick="shareAnswer()" style="display:none">Share Answer to WhatsApp</button>
+</div></section>
 
-  <section class="page" id="page-upload"><div class="card">
-    <h2>Upload Book Page</h2><p class="sub">Take a clear photo. Fill the whole screen with the page, avoid shadow. You will check records before saving.</p>
-    <label class="upload-box" for="file"><svg><use href="#i-camera"/></svg><br><span id="fileName">Tap to take photo or choose page</span><small>Photo or PDF</small></label>
-    <input type="file" id="file" accept="image/*,.pdf" hidden onchange="showFile()">
-    <img id="preview" alt="Selected page preview">
-    <button class="primary" id="uploadBtn" onclick="upload()" disabled>Read Page</button>
-    <div id="reviewBox">
-      <h3>Check Records Before Saving</h3>
-      <p>AI read this from your page. Correct any wrong name or amount, remove wrong lines, then confirm.</p>
-      <textarea id="reviewText"></textarea>
-      <button class="primary" id="confirmBtn" onclick="confirmUpload()">Confirm and Save Records</button>
-      <button class="danger-ghost" onclick="cancelReview()">Cancel, Do Not Save</button>
-    </div>
-  </div></section>
+<section class="page" id="page-upload"><div class="card">
+<h2>Upload Book Page</h2><p class="sub">Take a clear photo. You will check records before saving.</p>
+<label class="upload-box" for="file"><svg><use href="#i-camera"/></svg><br><span id="fileName">Tap to take photo or choose page</span><small>Photo or PDF</small></label>
+<input type="file" id="file" accept="image/*,.pdf" hidden onchange="showFile()">
+<img id="preview" alt="Selected page preview">
+<button class="primary" id="uploadBtn" onclick="upload()" disabled>Read Page</button>
+<div id="reviewBox"><h3>Check Records Before Saving</h3>
+<p>Correct any wrong name or amount, then confirm.</p>
+<textarea id="reviewText"></textarea>
+<button class="primary" id="confirmBtn" onclick="confirmUpload()">Confirm and Save Records</button>
+<button class="danger-ghost" onclick="cancelReview()">Cancel, Do Not Save</button></div>
+</div></section>
 
-  <section class="page" id="page-signed"><div class="card">
-    <h2>Signed Debt / Payment</h2><p class="sub">Debtor signs to confirm. Record and signature save together as proof.</p>
-    <input id="sigName" list="debtorNames" placeholder="Debtor name, e.g. Kabiru" autocomplete="off">
-    <datalist id="debtorNames"></datalist>
-    <div class="money"><span>₦</span><input id="sigAmount" placeholder="50,000" inputmode="numeric" oninput="formatAmount(this)"></div>
-    <input class="field" id="sigPhone" placeholder="Phone number (for WhatsApp receipt)" inputmode="tel">
-    <input class="field" id="sigItem" placeholder="What did he collect? e.g. Rice, Oil, Cash">
-    <div class="toggle">
-      <button id="kindLoan" class="on-loan" onclick="setKind('loan')">Loan / Bashi</button>
-      <button id="kindPaid" onclick="setKind('paid')">Payment / Biya</button>
-    </div>
-    <div class="sig-wrap">
-      <canvas id="sigPad" width="600" height="220"></canvas>
-      <div class="sig-line"></div>
-      <div class="sig-hint" id="sigHint">Debtor sign here<br>Sa hannu anan</div>
-    </div>
-    <button class="clear-link" onclick="clearSig()">Clear signature</button>
-    <button class="primary" id="sigBtn" onclick="saveSig()">Save Record + Signature</button>
-    <div id="sigList" style="margin-top:10px"></div>
-  </div></section>
+<section class="page" id="page-signed"><div class="card">
+<h2>Signed Debt / Payment</h2><p class="sub">Debtor signs to confirm. Record and signature save together as proof.</p>
+<input id="sigName" list="debtorNames" placeholder="Debtor name, e.g. Kabiru" autocomplete="off"><datalist id="debtorNames"></datalist>
+<div class="money"><span>₦</span><input id="sigAmount" placeholder="50,000" inputmode="numeric" oninput="formatAmount(this)"></div>
+<input class="field" id="sigPhone" placeholder="Phone number (for WhatsApp receipt)" inputmode="tel">
+<input class="field" id="sigItem" placeholder="What did he collect? e.g. Rice, Oil, Cash">
+<div class="toggle"><button id="kindLoan" class="on-loan" onclick="setKind('loan')">Loan / Bashi</button>
+<button id="kindPaid" onclick="setKind('paid')">Payment / Biya</button></div>
+<div class="sig-wrap"><canvas id="sigPad" width="600" height="220"></canvas><div class="sig-line"></div>
+<div class="sig-hint" id="sigHint">Debtor sign here<br>Sa hannu anan</div></div>
+<button class="clear-link" onclick="clearSig()">Clear signature</button>
+<button class="primary" id="sigBtn" onclick="saveSig()">Save Record + Signature</button>
+<div id="sigList" style="margin-top:10px"></div>
+</div></section>
 
-  <section class="page" id="page-debtors"><div class="card">
-    <h2>Debtors</h2><p class="sub">Tap a person to see loans, payments and balance.</p>
-    <input id="debtorSearch" placeholder="Search name..." oninput="renderDebtors()">
-    <div id="debtors" style="margin-top:8px"><div class="empty">Loading...</div></div>
-  </div></section>
+<section class="page" id="page-debtors"><div class="card">
+<h2>Debtors</h2><p class="sub">Tap a person to see loans, payments and balance.</p>
+<input id="debtorSearch" placeholder="Search name..." oninput="renderDebtors()">
+<div id="debtors" style="margin-top:8px"><div class="empty">Loading...</div></div>
+</div></section>
 
-  <section class="page" id="page-note"><div class="card">
-    <h2>Type a Note</h2><p class="sub">One record per line. Example: Musa loan 50,000</p>
-    <textarea id="note" placeholder="Musa loan 50,000"></textarea>
-    <button class="secondary" id="noteBtn" onclick="addNote()">Save Note</button>
-  </div></section>
+<section class="page" id="page-note"><div class="card">
+<h2>Type a Note</h2><p class="sub">One record per line. Example: Musa loan 50,000</p>
+<textarea id="note" placeholder="Musa loan 50,000"></textarea>
+<button class="secondary" id="noteBtn" onclick="addNote()">Save Note</button>
+</div></section>
 
-  <section class="page" id="page-settings"><div class="card">
-    <h2>Settings</h2><p class="sub">Shop name shows on screen, receipts and reports.</p>
-    <input id="shopInput" placeholder="Shop name">
-    <button class="primary" onclick="saveShop()">Save Shop Name</button>
-    <button class="ghost" onclick="exportCSV()">Download Backup (Excel CSV)</button>
-  </div></section>
+<section class="page" id="page-settings"><div class="card">
+<h2>Settings</h2><p class="sub">Shop name shows on screen, receipts and reports.</p>
+<input id="shopInput" placeholder="Shop name">
+<button class="primary" onclick="saveShop()">Save Shop Name</button>
+<button class="ghost" onclick="exportCSV()">Download Backup (Excel CSV)</button>
+</div></section>
 
-  <footer id="footer">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</footer>
+<footer id="footer">Yusif Ashafa<br><span class="provision">Provision</span><br>Powered by SmartBook</footer>
 </div>
 
 <nav class="bottomnav">
-  <button data-page="home" class="active" onclick="showPage('home')"><svg><use href="#i-home"/></svg>Home</button>
-  <button data-page="ask" onclick="showPage('ask')"><svg><use href="#i-search"/></svg>Ask</button>
-  <button data-page="upload" onclick="showPage('upload')"><svg><use href="#i-camera"/></svg>Upload</button>
-  <button data-page="signed" onclick="showPage('signed')"><svg><use href="#i-pen"/></svg>Signed</button>
-  <button data-page="debtors" onclick="showPage('debtors')"><svg><use href="#i-users"/></svg>Debtors</button>
+<button data-page="home" class="active" onclick="showPage('home')"><svg><use href="#i-home"/></svg>Home</button>
+<button data-page="ask" onclick="showPage('ask')"><svg><use href="#i-search"/></svg>Ask</button>
+<button data-page="upload" onclick="showPage('upload')"><svg><use href="#i-camera"/></svg>Upload</button>
+<button data-page="signed" onclick="showPage('signed')"><svg><use href="#i-pen"/></svg>Signed</button>
+<button data-page="debtors" onclick="showPage('debtors')"><svg><use href="#i-users"/></svg>Debtors</button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const result=$('result');
+const $=id=>document.getElementById(id),result=$('result');
 const DEFAULT_SHOP='Yusif Ashafa Provision';
 let allRecords=[],debtors=[],sigKind='loan',lastAnswer='',pendingToken=null;
 const titles={home:'Dashboard',ask:'Ask Book',upload:'Upload',signed:'Signed',debtors:'Debtors',note:'Note',settings:'Settings'};
 const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
 const shopName=()=>localStorage.getItem('shopName')||DEFAULT_SHOP;
-
-function applyShop(){
-  const name=shopName();
-  const short=name.replace(/\s+Provision.*$/i,'');
-  const initials=short.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  $('shopName').textContent=short;
-  $('drawerShop').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span>';
-  document.querySelectorAll('.logo').forEach(l=>l.textContent=initials);
-  $('shopInput').value=name;
-  $('footer').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span><br>Powered by SmartBook';
-  document.title=name;
-}
-function saveShop(){
-  const v=$('shopInput').value.trim();if(!v){notify('Enter shop name first.');return;}
-  localStorage.setItem('shopName',v);applyShop();notify('Shop name saved.');
-}
-function setGreeting(){
-  const h=new Date().getHours();
-  $('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-  $('todayLine').textContent=new Date().toLocaleDateString('en-GB',
-    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
-}
-
-async function checkAuth(){
-  try{
-    const r=await fetch('/stats');
-    if(r.status===401){$('lock').style.display='grid';return false;}
-  }catch(e){}
-  return true;
-}
-async function unlock(){
-  const pin=$('pinInput').value.trim();
-  if(!pin){notify('Enter PIN first.');return;}
-  busy('unlockBtn',true,'Checking...');
-  try{
-    const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({pin})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||'Wrong PIN. Try again.');
-    $('lock').style.display='none';$('pinInput').value='';
-    refresh();loadSigs();
-  }catch(e){notify(e.message||'Wrong PIN. Try again.');}
-  busy('unlockBtn',false,'Open Book');
-}
-
-function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('open',open);}
-function showPage(name){
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
-  document.querySelectorAll('.bottomnav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
-  $('pageTitle').textContent=titles[name];toggleMenu(false);window.scrollTo(0,0);
-}
-let toastTimer;
-function notify(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);}
-function busy(id,on,text){const b=$(id);b.disabled=on;if(text)b.textContent=text;}
 function escapeHtml(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+function applyShop(){const name=shopName(),short=name.replace(/\s+Provision.*$/i,'');
+const initials=short.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+$('shopName').textContent=short;
+$('drawerShop').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span>';
+document.querySelectorAll('.logo').forEach(l=>l.textContent=initials);
+$('shopInput').value=name;
+$('footer').innerHTML=escapeHtml(short)+'<br><span class="provision">Provision</span><br>Powered by SmartBook';
+document.title=name;}
+function saveShop(){const v=$('shopInput').value.trim();if(!v)return notify('Enter shop name first.');
+localStorage.setItem('shopName',v);applyShop();notify('Shop name saved.');}
+function setGreeting(){const h=new Date().getHours();
+$('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+$('todayLine').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+async function checkAuth(){try{const r=await fetch('/stats');
+if(r.status===401){$('lock').style.display='grid';return false;}}catch(e){}return true;}
+async function unlock(){const pin=$('pinInput').value.trim();if(!pin)return notify('Enter PIN first.');
+busy('unlockBtn',true,'Checking...');
+try{const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Wrong PIN.');
+$('lock').style.display='none';$('pinInput').value='';refresh();loadSigs();}
+catch(e){notify(e.message);}busy('unlockBtn',false,'Open Book');}
+function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').classList.toggle('open',open);}
+function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+document.querySelectorAll('.bottomnav [data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+$('pageTitle').textContent=titles[name];toggleMenu(false);window.scrollTo(0,0);}
+let toastTimer;function notify(msg){const t=$('toast');t.textContent=msg;t.style.display='block';
+clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);}
+function busy(id,on,text){const b=$(id);b.disabled=on;if(text)b.textContent=text;}
 function fmtDate(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
 function fmtDateTime(t){const d=new Date((t||'').replace(' ','T'));return isNaN(d)?escapeHtml(t):d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}
-
-function parseRecord(r){
-  const m=(r.text||'').match(/^(.+?)\s+(loan|paid|payment|bashi|biya)\s+₦?([\d,]+)/i);
-  if(!m)return null;
-  const kind=/paid|payment|biya/i.test(m[2])?'paid':'loan';
-  return{name:m[1].trim(),kind,amount:parseInt(m[3].replace(/,/g,''),10)||0,date:r.date_saved,source:r.source};
-}
-function buildDebtors(){
-  const map={};
-  allRecords.map(parseRecord).filter(Boolean).forEach(p=>{
-    const key=p.name.toLowerCase();
-    if(!map[key])map[key]={name:p.name,balance:0,loans:0,paid:0,last:p.date};
-    map[key].balance+=p.kind==='loan'?p.amount:-p.amount;
-    if(p.kind==='loan')map[key].loans+=p.amount;else map[key].paid+=p.amount;
-    if(p.date>map[key].last)map[key].last=p.date;
-  });
-  debtors=Object.values(map).sort((a,b)=>b.balance-a.balance);
-}
-function personRow(d){
-  const safe=encodeURIComponent(d.name).replace(/'/g,'%27');
-  return `<div class="row" onclick="askPerson(decodeURIComponent('${safe}'))" style="cursor:pointer">
-    <div class="person"><div class="avatar">${escapeHtml(d.name[0].toUpperCase())}</div>
-    <div><b>${escapeHtml(d.name)}</b><small>Last activity ${fmtDate(d.last)}</small></div></div>
-    <div class="amount ${d.balance>0?'loan':'paid'}">${naira(Math.max(d.balance,0))}</div></div>`;
-}
-function renderDashboard(){
-  const owing=debtors.filter(d=>d.balance>0);
-  $('totalOwed').textContent=naira(owing.reduce((s,d)=>s+d.balance,0));
-  $('owedSub').textContent=owing.length
-    ? owing.length+(owing.length===1?' person':' people')+' owing this shop'
-    : 'No outstanding debt. Well done.';
-  $('debtorCount').textContent=owing.length;
-  const today=new Date().toDateString();
-  $('collectedToday').textContent=naira(allRecords.map(parseRecord)
-    .filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today)
-    .reduce((s,p)=>s+p.amount,0));
-  $('topDebtors').innerHTML=owing.length?owing.slice(0,5).map(personRow).join('')
-    :'<div class="empty">No debtors yet.</div>';
-  const recent=allRecords.map(parseRecord).filter(Boolean).slice(0,6);
-  $('recent').innerHTML=recent.length?recent.map(p=>
-    `<div class="row"><div><b>${escapeHtml(p.name)}</b><small>${p.kind==='loan'?'Loan / Bashi':'Payment / Biya'} • ${fmtDate(p.date)}${p.source==='signed'?' • Signed':''}</small></div>
-     <div class="amount ${p.kind}">${p.kind==='loan'?'+':'−'}${naira(p.amount)}</div></div>`).join('')
-    :'<div class="empty">No activity yet. Upload a page or record a signed debt.</div>';
-  $('debtorNames').innerHTML=debtors.map(d=>`<option value="${escapeHtml(d.name)}">`).join('');
-}
-function renderDebtors(){
-  const q=($('debtorSearch').value||'').toLowerCase();
-  const list=debtors.filter(d=>d.name.toLowerCase().includes(q));
-  $('debtors').innerHTML=list.length?list.map(personRow).join('')
-    :'<div class="empty">No person found.<br>Check spelling, or record a signed debt first.</div>';
-}
+function parseRecord(r){const m=(r.text||'').match(/^(.+?)\s+(loan|paid|payment|bashi|biya|karbe|karba|borrow)\s+₦?([\d,]+)/i);
+if(!m)return null;const kind=/paid|payment|biya/i.test(m[2])?'paid':'loan';
+return{name:m[1].trim(),kind,amount:parseInt(m[3].replace(/,/g,''),10)||0,date:r.date_saved,source:r.source};}
+function buildDebtors(){const map={};
+allRecords.map(parseRecord).filter(Boolean).forEach(p=>{const key=p.name.toLowerCase();
+if(!map[key])map[key]={name:p.name,balance:0,last:p.date};
+map[key].balance+=p.kind==='loan'?p.amount:-p.amount;
+if(p.date>map[key].last)map[key].last=p.date;});
+debtors=Object.values(map).sort((a,b)=>b.balance-a.balance);}
+function personRow(d){const safe=encodeURIComponent(d.name).replace(/'/g,'%27');
+return `<div class="row" onclick="askPerson(decodeURIComponent('${safe}'))" style="cursor:pointer">
+<div class="person"><div class="avatar">${escapeHtml(d.name[0].toUpperCase())}</div>
+<div><b>${escapeHtml(d.name)}</b><small>Last activity ${fmtDate(d.last)}</small></div></div>
+<div class="amount">${naira(Math.max(d.balance,0))}</div></div>`;}
+function renderDashboard(){const owing=debtors.filter(d=>d.balance>0);
+$('totalOwed').textContent=naira(owing.reduce((s,d)=>s+d.balance,0));
+$('owedSub').textContent=owing.length?owing.length+(owing.length===1?' person':' people')+' owing this shop':'No outstanding debt.';
+$('debtorCount').textContent=owing.length;
+const today=new Date().toDateString();
+$('collectedToday').textContent=naira(allRecords.map(parseRecord)
+.filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today).reduce((s,p)=>s+p.amount,0));
+$('topDebtors').innerHTML=owing.length?owing.slice(0,5).map(personRow).join(''):'<div class="empty">No debtors yet.</div>';
+const recent=allRecords.map(parseRecord).filter(Boolean).slice(0,6);
+$('recent').innerHTML=recent.length?recent.map(p=>
+`<div class="row"><div><b>${escapeHtml(p.name)}</b><small>${p.kind==='loan'?'Loan / Bashi':'Payment / Biya'} • ${fmtDate(p.date)}${p.source==='signed'?' • Signed':''}</small></div>
+<div class="amount ${p.kind}">${p.kind==='loan'?'+':'−'}${naira(p.amount)}</div></div>`).join('')
+:'<div class="empty">No activity yet.</div>';
+$('debtorNames').innerHTML=debtors.map(d=>`<option value="${escapeHtml(d.name)}">`).join('');}
+function renderDebtors(){const q=($('debtorSearch').value||'').toLowerCase();
+const list=debtors.filter(d=>d.name.toLowerCase().includes(q));
+$('debtors').innerHTML=list.length?list.map(personRow).join(''):'<div class="empty">No person found.</div>';}
 function askPerson(name){showPage('ask');$('question').value='How much does '+name+' owe? Show loans, payments and balance.';ask();}
-async function refresh(){
-  try{
-    const r=await fetch('/records?limit=1000');
-    if(r.status===401){$('lock').style.display='grid';return;}
-    const d=await r.json();
-    allRecords=d.records||[];buildDebtors();renderDashboard();renderDebtors();
-  }catch(e){notify('Could not load records. Check connection.');}
-}
-function exportCSV(){
-  if(!allRecords.length){notify('No records to export yet.');return;}
-  const rows=[['Record','Source','Date']].concat(allRecords.map(r=>[r.text,r.source,r.date_saved]));
-  const csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download=shopName().toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-backup.csv';
-  a.click();URL.revokeObjectURL(a.href);
-  notify('Backup downloaded. Keep it safe.');
-}
-
-function showFile(){
-  const f=$('file').files[0];
-  $('uploadBtn').disabled=!f;
-  $('fileName').textContent=f?'Page selected. Check preview below':'Tap to take photo or choose page';
-  if(f&&f.type.startsWith('image/')){$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';}
-  else $('preview').style.display='none';
-}
-async function compress(file){
-  if(!file.type.startsWith('image/'))return file;
-  const img=await createImageBitmap(file);
-  const scale=Math.min(1,2200/Math.max(img.width,img.height));
-  const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
-  return new File([blob],'page.jpg',{type:'image/jpeg'});
-}
-async function upload(){
-  const file=$('file').files[0];if(!file)return;
-  busy('uploadBtn',true,'Reading page...');notify('Reading page, please wait...');
-  try{
-    const form=new FormData();form.append('file',await compress(file));
-    const r=await fetch('/upload-page?review=true',{method:'POST',body:form});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error||'');
-    if(d.needs_review){
-      pendingToken=d.token;
-      $('reviewText').value=d.extracted_text||'';
-      $('reviewBox').style.display='block';
-      $('reviewBox').scrollIntoView({behavior:'smooth'});
-      notify('Page read. Check records before saving.');
-    }else{
-      notify(d.extracted_text||'This page was already uploaded.');
-    }
-  }catch(e){notify(e.message||'Upload failed. Check connection and try again.');}
-  busy('uploadBtn',false,'Read Page');$('uploadBtn').disabled=!$('file').files[0];
-}
-async function confirmUpload(){
-  const text=$('reviewText').value.trim();
-  if(!pendingToken||!text){notify('Nothing to save.');return;}
-  busy('confirmBtn',true,'Saving records...');
-  try{
-    const r=await fetch('/confirm-upload',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({token:pendingToken,text})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error||'');
-    notify('Saved '+d.chunks_saved+' records.');
-    cancelReview();$('file').value='';showFile();refresh();showPage('debtors');
-  }catch(e){notify(e.message||'Save failed. Try again.');}
-  busy('confirmBtn',false,'Confirm and Save Records');
-}
+async function refresh(){try{const r=await fetch('/records?limit=1000');
+if(r.status===401){$('lock').style.display='grid';return;}
+const d=await r.json();allRecords=d.records||[];buildDebtors();renderDashboard();renderDebtors();}
+catch(e){notify('Could not load records.');}}
+function exportCSV(){if(!allRecords.length)return notify('No records to export yet.');
+const rows=[['Record','Source','Date']].concat(allRecords.map(r=>[r.text,r.source,r.date_saved]));
+const csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='smartbook-backup.csv';a.click();notify('Backup downloaded.');}
+function showFile(){const f=$('file').files[0];$('uploadBtn').disabled=!f;
+$('fileName').textContent=f?'Page selected. Check preview below':'Tap to take photo or choose page';
+if(f&&f.type.startsWith('image/')){$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';}
+else $('preview').style.display='none';}
+async function compress(file){if(!file.type.startsWith('image/'))return file;
+const img=await createImageBitmap(file),scale=Math.min(1,2200/Math.max(img.width,img.height));
+const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
+return new File([blob],'page.jpg',{type:'image/jpeg'});}
+async function upload(){const file=$('file').files[0];if(!file)return;
+busy('uploadBtn',true,'Reading page...');
+try{const form=new FormData();form.append('file',await compress(file));
+const r=await fetch('/upload-page?review=true',{method:'POST',body:form});
+const d=await r.json();if(!r.ok)throw new Error(d.error||'Upload failed.');
+if(d.needs_review){pendingToken=d.token;$('reviewText').value=d.extracted_text||'';
+$('reviewBox').style.display='block';$('reviewBox').scrollIntoView({behavior:'smooth'});
+notify('Page read. Check records before saving.');}
+else notify(d.extracted_text||'Already uploaded.');}
+catch(e){notify(e.message);}busy('uploadBtn',false,'Read Page');$('uploadBtn').disabled=!$('file').files[0];}
+async function confirmUpload(){const text=$('reviewText').value.trim();
+if(!pendingToken||!text)return notify('Nothing to save.');
+busy('confirmBtn',true,'Saving...');
+try{const r=await fetch('/confirm-upload',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({token:pendingToken,text})});
+const d=await r.json();if(!r.ok)throw new Error(d.error||'Save failed.');
+notify('Saved '+d.chunks_saved+' records.');cancelReview();$('file').value='';showFile();refresh();showPage('debtors');}
+catch(e){notify(e.message);}busy('confirmBtn',false,'Confirm and Save Records');}
 function cancelReview(){pendingToken=null;$('reviewBox').style.display='none';$('reviewText').value='';}
-
-async function addNote(){
-  const text=$('note').value.trim();if(!text){notify('Type a note first.');return;}
-  busy('noteBtn',true,'Saving...');
-  try{
-    const r=await fetch('/add-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
-    const d=await r.json();
-    notify(d.chunks_saved?'Note saved.':'Nothing saved.');
-    $('note').value='';refresh();showPage('home');
-  }catch(e){notify('Save failed. Try again.');}
-  busy('noteBtn',false,'Save Note');
-}
-
-function formatAnswer(t){
-  return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-    .replace(/^#{1,3}\s*(.+)$/gm,'<strong>$1</strong>')
-    .replace(/^\*\s+/gm,'• ').replace(/^-\s+/gm,'• ');
-}
-function formatSource(t){
-  const m=t.match(/^\[(\d{4}-\d{2}-\d{2})\]\s*(.*)$/);
-  if(!m)return escapeHtml(t);
-  return escapeHtml(m[2])+' <span style="color:#889">• '+fmtDate(m[1])+'</span>';
-}
+async function addNote(){const text=$('note').value.trim();if(!text)return notify('Type a note first.');
+busy('noteBtn',true,'Saving...');
+try{const r=await fetch('/add-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+const d=await r.json();notify(d.chunks_saved?'Note saved.':'Nothing saved.');
+$('note').value='';refresh();showPage('home');}
+catch(e){notify('Save failed.');}busy('noteBtn',false,'Save Note');}
+function formatAnswer(t){return escapeHtml(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+.replace(/^#{1,3}\s*(.+)$/gm,'<strong>$1</strong>').replace(/^\*\s+/gm,'• ').replace(/^-\s+/gm,'• ');}
+function formatSource(t){const m=t.match(/^\[(\d{4}-\d{2}-\d{2})\]\s*(.*)$/);
+return m?escapeHtml(m[2])+' <span style="color:#889">• '+fmtDate(m[1])+'</span>':escapeHtml(t);}
 function quick(q){showPage('ask');$('question').value=q;ask();}
-function voiceAsk(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){notify('Voice not supported on this phone browser. Type instead.');return;}
-  const rec=new SR();rec.lang='en-NG';notify('Listening... speak now.');
-  rec.onresult=e=>{$('question').value=e.results[0][0].transcript;ask();};
-  rec.onerror=()=>notify('Could not hear you. Try again.');
-  rec.start();
-}
-async function ask(){
-  const q=$('question').value.trim();if(!q){notify('Write a question first.');return;}
-  busy('askBtn',true,'Searching...');result.textContent='Searching your book...';$('shareBtn').style.display='none';
-  try{
-    const d=await(await fetch('/ask?question='+encodeURIComponent(q))).json();
-    lastAnswer=d.answer||'';
-    result.innerHTML=formatAnswer(lastAnswer)+
-      ((d.signatures||[]).map(s=>`<div style="margin-top:12px"><strong>Signed: ${escapeHtml(s.record||s.name)}</strong><br><img src="${s.signature}" style="width:220px;max-width:100%;border:1px solid #dcfce7;border-radius:10px;background:#fff"><br><small style="color:#667">${fmtDateTime(s.created)}</small></div>`).join(''))+
-      ((d.source_chunks||[]).length
-        ?`<details style="margin-top:14px"><summary>View source records (${d.source_chunks.length})</summary><div style="margin-top:10px;color:#445;font-size:14px;line-height:1.7">${d.source_chunks.map(formatSource).join('<br>')}</div></details>`:'');
-    $('shareBtn').style.display='block';
-  }catch(e){result.textContent='Ask failed. Check connection and try again.';}
-  busy('askBtn',false,'Ask');
-}
-function shareAnswer(){
-  window.open('https://wa.me/?text='+encodeURIComponent(shopName()+'\n\n'+lastAnswer),'_blank');
-}
-
-function setKind(kind){
-  sigKind=kind;
-  $('kindLoan').className=kind==='loan'?'on-loan':'';
-  $('kindPaid').className=kind==='paid'?'on-paid':'';
-}
-function formatAmount(el){
-  const digits=el.value.replace(/\D/g,'');
-  el.value=digits?parseInt(digits,10).toLocaleString('en-NG'):'';
-}
+function voiceAsk(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)return notify('Voice not supported. Type instead.');
+const rec=new SR();rec.lang='en-NG';notify('Listening...');
+rec.onresult=e=>{$('question').value=e.results[0][0].transcript;ask();};
+rec.onerror=()=>notify('Could not hear you.');rec.start();}
+async function ask(){const q=$('question').value.trim();if(!q)return notify('Write a question first.');
+busy('askBtn',true,'Searching...');result.textContent='Searching your book...';$('shareBtn').style.display='none';
+try{const d=await(await fetch('/ask?question='+encodeURIComponent(q))).json();
+lastAnswer=d.answer||'';
+result.innerHTML=formatAnswer(lastAnswer)+
+((d.signatures||[]).map(s=>`<div style="margin-top:12px"><strong>Signed: ${escapeHtml(s.record||s.name)}</strong><br><img src="${s.signature}" style="width:220px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff"><br><small>${fmtDateTime(s.created)}</small></div>`).join(''))+
+((d.source_chunks||[]).length?`<details style="margin-top:14px"><summary>View source records (${d.source_chunks.length})</summary><div style="margin-top:10px;font-size:14px;line-height:1.7">${d.source_chunks.map(formatSource).join('<br>')}</div></details>`:'');
+$('shareBtn').style.display='block';}
+catch(e){result.textContent='Ask failed. Check connection.';}
+busy('askBtn',false,'Ask');}
+function shareAnswer(){window.open('https://wa.me/?text='+encodeURIComponent(shopName()+'\n\n'+lastAnswer),'_blank');}
+function setKind(kind){sigKind=kind;$('kindLoan').className=kind==='loan'?'on-loan':'';
+$('kindPaid').className=kind==='paid'?'on-paid':'';}
+function formatAmount(el){const digits=el.value.replace(/\D/g,'');
+el.value=digits?parseInt(digits,10).toLocaleString('en-NG'):'';}
 const pad=$('sigPad'),ctx=pad.getContext('2d');
-ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#17211a';
+ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle='#111827';
 let drawing=false,hasSig=false;
-function pos(e){const r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height};}
-pad.addEventListener('pointerdown',e=>{drawing=true;hasSig=true;$('sigHint').style.display='none';const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+function pos(e){const r=pad.getBoundingClientRect();
+return{x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height};}
+pad.addEventListener('pointerdown',e=>{drawing=true;hasSig=true;$('sigHint').style.display='none';
+const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
 pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
 pad.addEventListener('pointerup',()=>drawing=false);
 pad.addEventListener('pointerleave',()=>drawing=false);
 function clearSig(){ctx.clearRect(0,0,pad.width,pad.height);hasSig=false;$('sigHint').style.display='grid';}
-async function saveSig(){
-  const name=$('sigName').value.trim(),amount=$('sigAmount').value.trim();
-  if(!name||!amount){notify('Enter debtor name and amount first.');return;}
-  if(!hasSig){notify('Collect debtor signature first.');return;}
-  if(!confirm((sigKind==='loan'?'Loan':'Payment')+': '+name+'\nAmount: ₦'+amount+'\n\nSave with signature?'))return;
-  busy('sigBtn',true,'Saving...');
-  try{
-    const r=await fetch('/signature',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({name,amount,kind:sigKind,phone:$('sigPhone').value.trim(),
-        item:$('sigItem').value.trim(),signature:pad.toDataURL('image/png')})});
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.error||'');
-    notify('Saved: '+d.record+(d.balance!==null?' • Balance ₦'+Number(d.balance).toLocaleString('en-NG'):''));
-    const phone=$('sigPhone').value.replace(/\D/g,'');
-    if(phone){
-      const item=$('sigItem').value.trim();
-      const msg=shopName()+'\n'+(sigKind==='loan'?'You collected loan':'You paid')+': ₦'+amount+
-        (item?'\nItem: '+item:'')+
-        (d.balance!==null?'\nBalance remaining: ₦'+Number(Math.max(d.balance,0)).toLocaleString('en-NG'):'')+
-        '\nSigned record saved. Thank you.';
-      if(confirm('Send WhatsApp receipt to debtor?'))
-        window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
-    }
-    clearSig();$('sigName').value='';$('sigAmount').value='';$('sigPhone').value='';$('sigItem').value='';
-    refresh();loadSigs();
-  }catch(e){notify(e.message||'Save failed. Try again.');}
-  busy('sigBtn',false,'Save Record + Signature');
-}
-async function loadSigs(){
-  try{
-    const d=await(await fetch('/signatures')).json();
-    $('sigList').innerHTML=(d.signatures||[]).slice(0,10).map(s=>
-      `<div class="row"><div><b>${escapeHtml(s.record||s.name)}</b><small>${fmtDateTime(s.created)}</small></div>
-       <img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid #eef2f0;border-radius:8px;background:#fff"></div>`).join('');
-  }catch(e){}
-}
+async function saveSig(){const name=$('sigName').value.trim(),amount=$('sigAmount').value.trim();
+if(!name||!amount)return notify('Enter name and amount first.');
+if(!hasSig)return notify('Collect signature first.');
+if(!confirm((sigKind==='loan'?'Loan':'Payment')+': '+name+'\nAmount: ₦'+amount+'\n\nSave?'))return;
+busy('sigBtn',true,'Saving...');
+try{const r=await fetch('/signature',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({name,amount,kind:sigKind,phone:$('sigPhone').value.trim(),
+item:$('sigItem').value.trim(),signature:pad.toDataURL('image/png')})});
+const d=await r.json();if(!r.ok)throw new Error(d.error||'Save failed.');
+notify('Saved: '+d.record);
+const phone=$('sigPhone').value.replace(/\D/g,'');
+if(phone&&confirm('Send WhatsApp receipt to debtor?')){
+const msg=shopName()+'\n'+(sigKind==='loan'?'You collected loan':'You paid')+': ₦'+amount+
+(d.balance!==null?'\nBalance: ₦'+Number(Math.max(d.balance,0)).toLocaleString('en-NG'):'')+
+'\nSigned record saved. Thank you.';
+window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');}
+clearSig();$('sigName').value='';$('sigAmount').value='';$('sigPhone').value='';$('sigItem').value='';
+refresh();loadSigs();}
+catch(e){notify(e.message);}busy('sigBtn',false,'Save Record + Signature');}
+async function loadSigs(){try{const d=await(await fetch('/signatures')).json();
+$('sigList').innerHTML=(d.signatures||[]).slice(0,10).map(s=>
+`<div class="row"><div><b>${escapeHtml(s.record||s.name)}</b><small>${fmtDateTime(s.created)}</small></div>
+<img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff"></div>`).join('');}catch(e){}}
 applyShop();setGreeting();
 checkAuth().then(ok=>{if(ok){refresh();loadSigs();}});
 </script>

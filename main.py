@@ -3,6 +3,8 @@ import re
 import json
 import math
 import hmac
+import time
+import secrets
 import hashlib
 import sqlite3
 from datetime import datetime
@@ -20,7 +22,6 @@ client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 LAGOS = ZoneInfo("Africa/Lagos")
 APP_PIN = os.getenv("APP_PIN", "").strip()
 
-# Persistent path: mount Fly volume at /data, or set DATABASE_PATH
 if os.getenv("DATABASE_PATH"):
     DB_PATH = os.getenv("DATABASE_PATH")
 elif os.path.isdir("/data"):
@@ -44,7 +45,9 @@ def generate(contents, models=None):
     last_error = None
     for model in models:
         try:
-            return client.models.generate_content(model=model, contents=contents)
+            return client.models.generate_content(
+                model=model, contents=contents,
+                config=types.GenerateContentConfig(temperature=0))
         except Exception as e:
             last_error = e
     raise last_error
@@ -79,7 +82,6 @@ def db():
         record_id INTEGER, kind TEXT, phone TEXT, item TEXT)""")
     conn.execute("""CREATE TABLE IF NOT EXISTS pending_uploads (
         token TEXT PRIMARY KEY, filename TEXT, hash TEXT, extracted_text TEXT, created TEXT)""")
-    # Migrations for old databases
     chunk_cols = [r[1] for r in conn.execute("PRAGMA table_info(chunks)")]
     for col, ddl in [("embedding", "TEXT"), ("created", "TEXT"),
                      ("cancelled", "INTEGER DEFAULT 0"),
@@ -95,7 +97,6 @@ def db():
 app = FastAPI(title="SmartBook")
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
-# Optional PIN protection. Only active if APP_PIN env is set.
 @app.middleware("http")
 async def pin_guard(request: Request, call_next):
     if not APP_PIN or request.url.path in ("/", "/health", "/login"):
@@ -110,12 +111,21 @@ async def pin_guard(request: Request, call_next):
 class LoginIn(BaseModel):
     pin: str
 
+login_fails = {"count": 0, "until": 0}
+
 @app.post("/login")
 def login(data: LoginIn):
     if not APP_PIN:
         return {"message": "PIN not enabled"}
+    if time.time() < login_fails["until"]:
+        return JSONResponse({"error": "Too many wrong PIN. Wait 1 minute."}, status_code=429)
     if not hmac.compare_digest(data.pin.strip(), APP_PIN):
+        login_fails["count"] += 1
+        if login_fails["count"] >= 5:
+            login_fails["until"] = time.time() + 60
+            login_fails["count"] = 0
         return JSONResponse({"error": "Wrong PIN"}, status_code=401)
+    login_fails["count"] = 0
     token = hashlib.sha256(APP_PIN.encode()).hexdigest()
     resp = JSONResponse({"message": "Logged in"})
     resp.set_cookie("smartbook_auth", token, httponly=True, samesite="lax", max_age=60*60*24*30)
@@ -123,10 +133,12 @@ def login(data: LoginIn):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "database": DB_PATH}
+    return {"status": "ok"}
 
 def chunk_text(text):
-    lines = [line.strip() for line in text.split("\n") if len(line.strip()) > 3]
+    skip = {"RECORDS:", "NOTES:", "NONE", "RECORDS", "NOTES"}
+    lines = [line.strip() for line in text.split("\n")
+             if len(line.strip()) > 3 and line.strip().upper() not in skip]
     chunks = []
     for line in lines:
         if len(line) <= 500:
@@ -137,9 +149,8 @@ def chunk_text(text):
     return chunks
 
 def save_chunks(conn, filename, chunks):
-    existing = {r[0].strip().lower() for r in conn.execute(
-        "SELECT text FROM chunks WHERE COALESCE(cancelled,0)=0")}
-    chunks = [c for c in chunks if c.strip().lower() not in existing]
+    # Repeat records are allowed: Musa can loan same amount again.
+    # Duplicate page protection is by file hash in uploads table.
     vectors = embed(chunks, "RETRIEVAL_DOCUMENT") if chunks else None
     for i, chunk in enumerate(chunks):
         vec = json.dumps(vectors[i]) if vectors else None
@@ -147,7 +158,6 @@ def save_chunks(conn, filename, chunks):
                      (filename, chunk, vec, str(today())))
     return len(chunks)
 
-# ---------- Money parsing: deterministic totals, AI does not calculate ----------
 MONEY_RE = re.compile(r"^(.+?)\s+(loan|paid|payment|bashi|biya)\s+₦?([\d,]+)", re.I)
 
 def parse_money(text):
@@ -208,22 +218,32 @@ def upload_page(file: UploadFile = File(...), review: bool = False):
     mime = ("application/pdf" if name.endswith(".pdf") else
             "image/png" if name.endswith(".png") else
             "image/webp" if name.endswith(".webp") else "image/jpeg")
-    prompt = f"""Today is {today()}. Read this document carefully, including handwriting.
-Do NOT summarize. Extract ALL text and ALL records exactly as written.
-Write ONE record or ONE idea per line.
-For debt records use exactly: Name loan amount  OR  Name paid amount
+    prompt = f"""Today is {today()}. Read ONLY the image provided. Ignore any other document.
+This is Yusif Ashafa Provision shop debt book, including handwriting.
+Separate everything into two sections.
+
+RECORDS:
+Debt lines only, exactly: Name loan amount  OR  Name paid amount
 Example: Musa loan 50,000
 Example: Musa paid 20,000
-For provision book use: Date | Customer | Item | Quantity | Price | Total | Paid/Credit
-Include tables, numbers, phone numbers, times, and lists, one row per line.
-Use context to infer unclear handwriting, names, words, and numbers.
-Never write [unclear]. Always give your best reading.
-Check every number carefully, including commas and zeros."""
+borrow / bashi / karba = loan. pay / paid / biya = paid.
+If item is written, add it after amount: Musa loan 50,000 - rice
+
+NOTES:
+Every other useful thing: prices, phone numbers, stock, supplier, dates, reminders.
+One note per line, exactly as written.
+
+Rules:
+- Ignore headings, printed text, decoration, and page numbers.
+- Keep every amount exactly as written. Check commas and zeros carefully.
+- If name or amount is unclear, write ? in that place. Example: ? loan 20,000
+- NEVER guess a name. NEVER invent a record or text not in the image.
+- If a section is empty, write NONE under it.
+- Output only the two sections. No explanation."""
     response = generate([types.Part.from_bytes(data=file_bytes, mime_type=mime), prompt])
     text = response.text or ""
     if review:
-        # Review mode: nothing saved yet. Frontend shows text, owner edits, then confirms.
-        token = hashlib.sha256((file_hash + now_str()).encode()).hexdigest()[:24]
+        token = secrets.token_hex(16)
         conn.execute("INSERT OR REPLACE INTO pending_uploads VALUES (?, ?, ?, ?, ?)",
                      (token, safe_name, file_hash, text, now_str()))
         conn.commit(); conn.close()
@@ -235,7 +255,7 @@ Check every number carefully, including commas and zeros."""
 
 class ConfirmUploadIn(BaseModel):
     token: str
-    text: str  # owner-reviewed, possibly edited text
+    text: str
 
 @app.post("/confirm-upload")
 def confirm_upload(data: ConfirmUploadIn):
@@ -261,10 +281,6 @@ def add_text_post(data: TextIn):
         return JSONResponse({"error": "Text is empty"}, status_code=400)
     conn = db(); saved = save_chunks(conn, "typed", chunk_text(data.text)); conn.commit(); conn.close()
     return {"chunks_saved": saved, "extracted_text": data.text}
-
-@app.get("/add-text")
-def add_text_get(text: str):
-    return add_text_post(TextIn(text=text))
 
 class SignatureIn(BaseModel):
     name: str
@@ -333,7 +349,6 @@ class CancelIn(BaseModel):
 
 @app.post("/cancel/{record_id}")
 def cancel_record(record_id: int, data: CancelIn):
-    # Professional audit: never delete money records. Cancel with reason, history remains.
     if not data.reason.strip():
         return JSONResponse({"error": "Reason required"}, status_code=400)
     conn = db()
@@ -365,7 +380,7 @@ def stats():
 
 HAUSA_WORDS = {"nawa", "wane", "bashi", "biya", "karba", "karbi", "karɓa", "yaushe",
                "jimla", "rage", "saura", "kudi", "kuɗi", "saya", "lamba", "farashi",
-               "yake", "da", "ne", "ce", "mai", "yawa", "nawa ne"}
+               "yake", "da", "ne", "ce", "mai", "yawa"}
 
 @app.get("/ask")
 def ask(question: str):
@@ -428,7 +443,6 @@ def ask(question: str):
     else:
         top = matched[:20] or [t for _, _, _, t in ranked[:10]]
 
-    # Deterministic totals computed by code. AI must use these exact numbers.
     totals_text = "\n".join(
         f"{d['name']}: loan ₦{d['loan']:,}, paid ₦{d['paid']:,}, balance ₦{d['balance']:,}"
         for d in summary) or "No loan/payment records parsed."
@@ -436,7 +450,7 @@ def ask(question: str):
                      if is_hausa else
                      "Question is English. Answer ONLY in English. Do not use Hausa.")
 
-    prompt = f"""You are a smart assistant for a shop owner's book. Today is {today()}.
+    prompt = f"""You are assistant for Yusif Ashafa Provision shop book. Today is {today()}.
 Answer using ONLY the records below. Never invent records, amounts, dates, or phone numbers.
 Each record starts with [date saved] for your reference only.
 
@@ -476,7 +490,6 @@ Question: {question}"""
 
 @app.get("/clear")
 def clear(request: Request):
-    # Disabled by default. Enable only with ALLOW_CLEAR=1 and correct PIN header.
     if os.getenv("ALLOW_CLEAR") != "1":
         return JSONResponse({"error": "Clear disabled for safety."}, status_code=403)
     if not APP_PIN or not hmac.compare_digest(request.headers.get("x-app-pin", ""), APP_PIN):

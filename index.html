@@ -29,11 +29,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .wrap{max-width:680px;margin:0 auto;padding:16px}.page{display:none;animation:fade .18s ease}.page.active{display:block}
 @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 .greet{margin:2px 2px 12px}.greet b{font-size:17px}.greet span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#082a19,#166534);color:#fff;border-radius:22px;padding:24px;margin-bottom:14px;box-shadow:0 12px 28px #0b352040;border-bottom:3px solid var(--gold)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#082a19,#166534);color:#fff;border-radius:22px;padding:24px;margin-bottom:12px;box-shadow:0 12px 28px #0b352040;border-bottom:3px solid var(--gold)}
 .hero:after{content:"YA";position:absolute;right:-8px;bottom:-34px;font-size:120px;font-weight:900;color:#ffffff10;letter-spacing:-6px}
 .hero span{font-size:13px;opacity:.88;text-transform:uppercase;letter-spacing:1.2px}
 .hero b{display:block;font-size:40px;margin:6px 0 4px;letter-spacing:-.8px;position:relative;z-index:1}
 .hero small{opacity:.9;position:relative;z-index:1}
+.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.quick button{padding:13px 4px;background:#fff;color:#14532d;font-size:13px;box-shadow:0 2px 10px #0001}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;border-top:3px solid var(--line)}
 .stat b{font-size:23px;display:block}.stat span{font-size:13px;color:var(--muted)}
@@ -41,6 +43,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .stat.red{border-top-color:var(--red)}.stat.red b{color:var(--red)}
 .card{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 .card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}
+.seeall{float:right;background:none;color:#16a34a;font-size:13px;padding:4px}
 input,textarea,select{width:100%;padding:14px;border:1px solid #d4ddd7;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus{outline:2px solid #bbf7d0;border-color:var(--accent)}
 textarea{min-height:110px;resize:vertical}::placeholder{color:#9aa7a0}
@@ -142,11 +145,16 @@ details summary{cursor:pointer;color:#14532d;font-weight:700}
   <section class="page active" id="page-home">
     <div class="greet"><b id="greeting">Welcome</b><span id="todayLine"></span></div>
     <div class="hero"><span>Total debt outside</span><b id="totalOwed">₦0</b><small id="owedSub">Loading your book...</small></div>
+    <div class="quick">
+      <button onclick="showPage('signed');setKind('loan')">+ Add Loan</button>
+      <button onclick="showPage('signed');setKind('paid')">✓ Payment</button>
+      <button onclick="showPage('upload')">📷 Scan Page</button>
+    </div>
     <div class="stats">
       <div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
       <div class="stat red"><b id="debtorCount">0</b><span>People owing</span></div>
     </div>
-    <div class="card"><h2>Highest Debtors</h2><p class="sub">People with the biggest balance.</p><div id="topDebtors"><div class="empty">Loading...</div></div></div>
+    <div class="card"><h2>Highest Debtors <button class="seeall" onclick="showPage('debtors')">See all →</button></h2><p class="sub">People with the biggest balance.</p><div id="topDebtors"><div class="empty">Loading...</div></div></div>
     <div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p><div id="recent"><div class="empty">Loading...</div></div></div>
   </section>
 
@@ -279,10 +287,11 @@ async function unlock(){
   try{
     const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({pin})});
-    if(!r.ok)throw new Error();
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||'Wrong PIN. Try again.');
     $('lock').style.display='none';$('pinInput').value='';
     refresh();loadSigs();
-  }catch(e){notify('Wrong PIN. Try again.');}
+  }catch(e){notify(e.message||'Wrong PIN. Try again.');}
   busy('unlockBtn',false,'Open Book');
 }
 
@@ -317,7 +326,8 @@ function buildDebtors(){
   debtors=Object.values(map).sort((a,b)=>b.balance-a.balance);
 }
 function personRow(d){
-  return `<div class="row" onclick="askPerson('${escapeHtml(d.name).replace(/'/g,"\\'")}')" style="cursor:pointer">
+  const safe=encodeURIComponent(d.name).replace(/'/g,'%27');
+  return `<div class="row" onclick="askPerson(decodeURIComponent('${safe}'))" style="cursor:pointer">
     <div class="person"><div class="avatar">${escapeHtml(d.name[0].toUpperCase())}</div>
     <div><b>${escapeHtml(d.name)}</b><small>Last activity ${fmtDate(d.last)}</small></div></div>
     <div class="amount ${d.balance>0?'loan':'paid'}">${naira(Math.max(d.balance,0))}</div></div>`;
@@ -325,7 +335,9 @@ function personRow(d){
 function renderDashboard(){
   const owing=debtors.filter(d=>d.balance>0);
   $('totalOwed').textContent=naira(owing.reduce((s,d)=>s+d.balance,0));
-  $('owedSub').textContent=owing.length?owing.length+' people owing this shop':'No outstanding debt. Well done.';
+  $('owedSub').textContent=owing.length
+    ? owing.length+(owing.length===1?' person':' people')+' owing this shop'
+    : 'No outstanding debt. Well done.';
   $('debtorCount').textContent=owing.length;
   const today=new Date().toDateString();
   $('collectedToday').textContent=naira(allRecords.map(parseRecord)
@@ -376,10 +388,10 @@ function showFile(){
 async function compress(file){
   if(!file.type.startsWith('image/'))return file;
   const img=await createImageBitmap(file);
-  const scale=Math.min(1,1600/Math.max(img.width,img.height));
+  const scale=Math.min(1,2200/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
   return new File([blob],'page.jpg',{type:'image/jpeg'});
 }
 async function upload(){
@@ -424,7 +436,7 @@ async function addNote(){
   try{
     const r=await fetch('/add-text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
     const d=await r.json();
-    notify(d.chunks_saved?'Note saved.':'This record is already saved.');
+    notify(d.chunks_saved?'Note saved.':'Nothing saved.');
     $('note').value='';refresh();showPage('home');
   }catch(e){notify('Save failed. Try again.');}
   busy('noteBtn',false,'Save Note');

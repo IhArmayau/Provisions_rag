@@ -1,0 +1,16 @@
+name: Fix Volume
+on: workflow_dispatch
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl scale count 1 --app provisions-rag --yes
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - run: flyctl volumes create data --app provisions-rag --region lhr --size 1 --yes
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - run: flyctl secrets set DATABASE_PATH=/data/book.db --app provisions-rag
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

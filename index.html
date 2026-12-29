@@ -132,7 +132,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <button onclick="showPage('upload')">Scan Page</button></div>
 <div class="stats">
 <div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
-<div class="stat"><b id="debtorCount">0</b><span>People owing</span></div></div>
+<div class="stat"><b id="loanToday">₦0</b><span>Loan given today</span></div></div>
 <div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p>
 <div id="recent"><div class="empty">Loading...</div></div>
 <button class="show-more" id="recentMore" onclick="showMoreRecent()">Show more</button></div>
@@ -283,10 +283,12 @@ function showMoreRecent(){recentLimit+=10;renderRecent();}
 function renderDashboard(){const owing=debtors.filter(d=>d.balance>0);
 totalOwedValue=owing.reduce((s,d)=>s+d.balance,0);applyBalance();
 $('owedSub').textContent=owing.length?owing.length+(owing.length===1?' person':' people')+' owing this shop':'No outstanding debt.';
-$('debtorCount').textContent=owing.length;
 const today=new Date().toDateString();
-$('collectedToday').textContent=naira(allRecords.map(parseRecord)
-.filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today).reduce((s,p)=>s+p.amount,0));
+const parsed=allRecords.map(parseRecord).filter(Boolean);
+$('collectedToday').textContent=naira(parsed
+.filter(p=>p.kind==='paid'&&new Date(p.date).toDateString()===today).reduce((s,p)=>s+p.amount,0));
+$('loanToday').textContent=naira(parsed
+.filter(p=>p.kind==='loan'&&new Date(p.date).toDateString()===today).reduce((s,p)=>s+p.amount,0));
 renderRecent();
 $('debtorNames').innerHTML=debtors.map(d=>`<option value="${escapeHtml(d.name)}">`).join('');}
 function renderDebtors(){const q=($('debtorSearch').value||'').toLowerCase();

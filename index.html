@@ -12,8 +12,8 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;font-weig
 button:disabled{opacity:.45}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .provision{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:11px}
 .topbar{position:sticky;top:0;z-index:20;background:#fff;color:var(--ink);display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
-.logo{width:44px;height:44px;border-radius:12px;background:#e8f7ee;color:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;line-height:1;flex:none}
-.logo svg{width:24px;height:15px}.topbar h1{font-size:19px;margin:0;flex:1;line-height:1.2;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;background:#e8f7ee;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+.topbar h1{font-size:19px;margin:0;flex:1;line-height:1.2;min-width:0}
 .topbar h1 .shop-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar small{display:block;margin-top:2px}.icon-btn{width:42px;height:42px;background:#f3f4f6;color:var(--ink);display:grid;place-items:center;flex:none}
 .drawer{position:fixed;inset:0 auto 0 0;width:282px;background:#fff;z-index:40;transform:translateX(-105%);transition:.25s;padding:24px 18px;box-shadow:4px 0 24px #0003;overflow:auto}
@@ -37,7 +37,6 @@ button:disabled{opacity:.45}svg{width:22px;height:22px;fill:none;stroke:currentC
 .stat.green b{color:var(--accent)}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
 .card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.45}
-.seeall{float:right;background:none;color:var(--accent);font-size:13px;padding:4px}
 input,textarea,select{width:100%;padding:15px;border:1px solid #d1d5db;border-radius:14px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
 input:focus,textarea:focus{outline:2px solid #bbf7d0;border-color:var(--accent)}
 textarea{min-height:110px}::placeholder{color:#9ca3af}
@@ -45,6 +44,7 @@ textarea{min-height:110px}::placeholder{color:#9ca3af}
 .secondary{width:100%;padding:16px;margin-top:12px;background:#fff;color:var(--accent);border:1.5px solid var(--accent);font-size:16px}
 .ghost{width:100%;padding:14px;margin-top:10px;background:#f0fdf4;color:var(--green);font-size:15px}
 .danger-ghost{width:100%;padding:14px;margin-top:10px;background:#fff;color:var(--red);border:1px solid #fecaca;font-size:15px}
+.show-more{width:100%;padding:13px;margin-top:12px;background:#fff;color:var(--accent);border:1.5px solid var(--accent);font-size:14px;display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{padding:9px 14px;font-size:13px;background:#f3f4f6;color:var(--ink)}
 .upload-box{display:block;border:1.5px dashed #86c79b;background:#f0fdf4;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;color:var(--green);font-weight:700}
 .upload-box small{display:block;color:var(--muted);font-weight:400;margin-top:5px}.upload-box svg{width:40px;height:40px;margin-bottom:8px}
@@ -74,7 +74,7 @@ footer{text-align:center;color:#9ca3af;font-size:11px;padding:8px 0;line-height:
 details summary{cursor:pointer;color:var(--accent);font-weight:700}
 #lock{position:fixed;inset:0;z-index:100;background:#fff;display:none;place-items:center;padding:22px}
 .lock-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px 24px;width:100%;max-width:380px;text-align:center}
-.lock-card .logo{margin:0 auto 16px;width:62px;height:62px;font-size:18px;border-radius:18px}
+.lock-card .logo{margin:0 auto 16px;width:62px;height:62px;font-size:22px;border-radius:18px}
 .lock-card h2{margin:0;font-size:24px}.lock-card p{color:var(--muted);font-size:14px}
 #pinInput{text-align:center;font-size:26px;letter-spacing:10px;font-weight:800}
 </style>
@@ -94,11 +94,10 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.7M6.6 6.9C3.8 8.8 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2Z"/><path d="M12 6v14"/></symbol>
 </svg>
 
 <div id="lock"><div class="lock-card">
-<div class="logo"><svg><use href="#i-book"/></svg><span class="logo-text">YA</span></div><h2>Yusif Ashafa<br><span class="provision">Provision</span></h2>
+<div class="logo"><span class="logo-text">YA</span></div><h2>Yusif Ashafa<br><span class="provision">Provision</span></h2>
 <p>Enter owner PIN to open the shop book.</p>
 <input id="pinInput" type="password" inputmode="numeric" placeholder="••••" maxlength="8" onkeydown="if(event.key==='Enter')unlock()">
 <button class="primary" id="unlockBtn" onclick="unlock()">Open Book</button>
@@ -108,12 +107,12 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <button class="icon-btn" onclick="toggleMenu(true)" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
 <h1><span class="shop-main" id="shopName">Yusif Ashafa</span>
 <small><span class="provision">Provision</span></small></h1>
-<div class="logo"><svg><use href="#i-book"/></svg><span class="logo-text">YA</span></div>
+<div class="logo"><span class="logo-text">YA</span></div>
 </header>
 
 <div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
 <nav class="drawer" id="drawer">
-<div class="drawer-brand"><div class="logo"><svg><use href="#i-book"/></svg><span class="logo-text">YA</span></div><div>
+<div class="drawer-brand"><div class="logo"><span class="logo-text">YA</span></div><div>
 <h2 id="drawerShop">Yusif Ashafa<br><span class="provision">Provision</span></h2><p>Shop debt book</p></div></div>
 <button class="menu-item" onclick="showPage('note')"><svg><use href="#i-note"/></svg>Type a Note</button>
 <button class="menu-item" onclick="showPage('ask');quick('Give me summary report')"><svg><use href="#i-chart"/></svg>Summary Report</button>
@@ -125,7 +124,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <div class="wrap">
 <section class="page active" id="page-home">
 <div class="greet"><b id="greeting">Welcome</b><span id="todayLine"></span></div>
-<div class="hero"><button class="eye-btn" id="eyeBtn" onclick="toggleBalance()" aria-label="Hide or show balance"><svg><use id="eyeIcon" href="#i-eye"/></svg></button>
+<div class="hero"><button class="eye-btn" onclick="toggleBalance()" aria-label="Hide or show balance"><svg><use id="eyeIcon" href="#i-eye"/></svg></button>
 <span>Total debt outside</span><b id="totalOwed">₦0</b><small id="owedSub">Loading your book...</small></div>
 <div class="quick">
 <button onclick="showPage('signed');setKind('loan')">Add Loan</button>
@@ -134,8 +133,9 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <div class="stats">
 <div class="stat green"><b id="collectedToday">₦0</b><span>Collected today</span></div>
 <div class="stat"><b id="debtorCount">0</b><span>People owing</span></div></div>
-<div class="card"><h2>Highest Debtors <button class="seeall" onclick="showPage('debtors')">See all</button></h2><p class="sub">People with the biggest balance.</p><div id="topDebtors"><div class="empty">Loading...</div></div></div>
-<div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p><div id="recent"><div class="empty">Loading...</div></div></div>
+<div class="card"><h2>Recent Activity</h2><p class="sub">Latest loans and payments.</p>
+<div id="recent"><div class="empty">Loading...</div></div>
+<button class="show-more" id="recentMore" onclick="showMoreRecent()">Show more</button></div>
 </section>
 
 <section class="page" id="page-ask"><div class="card">
@@ -178,12 +178,14 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <button class="clear-link" onclick="clearSig()">Clear signature</button>
 <button class="primary" id="sigBtn" onclick="saveSig()">Save Record + Signature</button>
 <div id="sigList" style="margin-top:10px"></div>
+<button class="show-more" id="sigMore" onclick="showMoreSigs()">Show more</button>
 </div></section>
 
 <section class="page" id="page-debtors"><div class="card">
-<h2>Debtors</h2><p class="sub">Tap a person to see loans, payments and balance.</p>
-<input id="debtorSearch" placeholder="Search name..." oninput="renderDebtors()">
+<h2>Debtors</h2><p class="sub">Highest balance first. Tap a person to see loans, payments and balance.</p>
+<input id="debtorSearch" placeholder="Search name..." oninput="debtorLimit=10;renderDebtors()">
 <div id="debtors" style="margin-top:8px"><div class="empty">Loading...</div></div>
+<button class="show-more" id="debtorMore" onclick="showMoreDebtors()">Show more</button>
 </div></section>
 
 <section class="page" id="page-note"><div class="card">
@@ -214,13 +216,14 @@ details summary{cursor:pointer;color:var(--accent);font-weight:700}
 <script>
 const $=id=>document.getElementById(id),result=$('result');
 const DEFAULT_SHOP='Yusif Ashafa Provision';
-let allRecords=[],debtors=[],sigKind='loan',lastAnswer='',pendingToken=null,totalOwedValue=0;
+let allRecords=[],debtors=[],allSigs=[],sigKind='loan',lastAnswer='',pendingToken=null,totalOwedValue=0;
+let recentLimit=6,debtorLimit=10,sigLimit=10;
 let hideBalance=localStorage.getItem('hideBalance')==='1';
 const naira=n=>'₦'+Math.round(n).toLocaleString('en-NG');
 const shopName=()=>localStorage.getItem('shopName')||DEFAULT_SHOP;
 function escapeHtml(t){const d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-function applyBalance(){ $('totalOwed').textContent=hideBalance?'₦ ••••••':naira(totalOwedValue);
-$('eyeIcon').setAttribute('href',hideBalance?'#i-eye-off':'#i-eye'); }
+function applyBalance(){$('totalOwed').textContent=hideBalance?'₦ ••••••':naira(totalOwedValue);
+$('eyeIcon').setAttribute('href',hideBalance?'#i-eye-off':'#i-eye');}
 function toggleBalance(){hideBalance=!hideBalance;localStorage.setItem('hideBalance',hideBalance?'1':'0');applyBalance();}
 function applyShop(){const name=shopName(),short=name.replace(/\s+Provision.*$/i,'');
 const initials=short.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -266,6 +269,17 @@ return `<div class="row" onclick="askPerson(decodeURIComponent('${safe}'))" styl
 <div class="person"><div class="avatar">${escapeHtml(d.name[0].toUpperCase())}</div>
 <div><b>${escapeHtml(d.name)}</b><small>Last activity ${fmtDate(d.last)}</small></div></div>
 <div class="amount">${naira(Math.max(d.balance,0))}</div></div>`;}
+function renderRecent(){
+const recent=allRecords.map(parseRecord).filter(Boolean);
+$('recent').innerHTML=recent.length?recent.slice(0,recentLimit).map(p=>
+`<div class="row"><div class="person"><div class="avatar">${escapeHtml(p.name[0].toUpperCase())}</div>
+<div><b>${escapeHtml(p.name)}</b><small>${p.kind==='loan'?'Loan / Bashi':'Payment / Biya'} • ${fmtDate(p.date)}${p.source==='signed'?' • Signed':''}</small></div></div>
+<div class="amount ${p.kind}">${p.kind==='loan'?'+':'−'}${naira(p.amount)}</div></div>`).join('')
+:'<div class="empty">No activity yet.</div>';
+const btn=$('recentMore'),left=recent.length-recentLimit;
+btn.style.display=left>0?'block':'none';
+btn.textContent='Show more ('+left+' more)';}
+function showMoreRecent(){recentLimit+=10;renderRecent();}
 function renderDashboard(){const owing=debtors.filter(d=>d.balance>0);
 totalOwedValue=owing.reduce((s,d)=>s+d.balance,0);applyBalance();
 $('owedSub').textContent=owing.length?owing.length+(owing.length===1?' person':' people')+' owing this shop':'No outstanding debt.';
@@ -273,16 +287,16 @@ $('debtorCount').textContent=owing.length;
 const today=new Date().toDateString();
 $('collectedToday').textContent=naira(allRecords.map(parseRecord)
 .filter(p=>p&&p.kind==='paid'&&new Date(p.date).toDateString()===today).reduce((s,p)=>s+p.amount,0));
-$('topDebtors').innerHTML=owing.length?owing.slice(0,5).map(personRow).join(''):'<div class="empty">No debtors yet.</div>';
-const recent=allRecords.map(parseRecord).filter(Boolean).slice(0,6);
-$('recent').innerHTML=recent.length?recent.map(p=>
-`<div class="row"><div><b>${escapeHtml(p.name)}</b><small>${p.kind==='loan'?'Loan / Bashi':'Payment / Biya'} • ${fmtDate(p.date)}${p.source==='signed'?' • Signed':''}</small></div>
-<div class="amount ${p.kind}">${p.kind==='loan'?'+':'−'}${naira(p.amount)}</div></div>`).join('')
-:'<div class="empty">No activity yet.</div>';
+renderRecent();
 $('debtorNames').innerHTML=debtors.map(d=>`<option value="${escapeHtml(d.name)}">`).join('');}
 function renderDebtors(){const q=($('debtorSearch').value||'').toLowerCase();
 const list=debtors.filter(d=>d.name.toLowerCase().includes(q));
-$('debtors').innerHTML=list.length?list.map(personRow).join(''):'<div class="empty">No person found.</div>';}
+$('debtors').innerHTML=list.length?list.slice(0,debtorLimit).map(personRow).join('')
+:'<div class="empty">No person found.</div>';
+const btn=$('debtorMore'),left=list.length-debtorLimit;
+btn.style.display=left>0?'block':'none';
+btn.textContent='Show more ('+left+' more)';}
+function showMoreDebtors(){debtorLimit+=10;renderDebtors();}
 function askPerson(name){showPage('ask');$('question').value='How much does '+name+' owe? Show loans, payments and balance.';ask();}
 async function refresh(){try{const r=await fetch('/records?limit=1000');
 if(r.status===401){$('lock').style.display='grid';return;}
@@ -383,10 +397,16 @@ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');}
 clearSig();$('sigName').value='';$('sigAmount').value='';$('sigPhone').value='';$('sigItem').value='';
 refresh();loadSigs();}
 catch(e){notify(e.message);}busy('sigBtn',false,'Save Record + Signature');}
-async function loadSigs(){try{const d=await(await fetch('/signatures')).json();
-$('sigList').innerHTML=(d.signatures||[]).slice(0,10).map(s=>
+function renderSigs(){
+$('sigList').innerHTML=allSigs.slice(0,sigLimit).map(s=>
 `<div class="row"><div><b>${escapeHtml(s.record||s.name)}</b><small>${fmtDateTime(s.created)}</small></div>
-<img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff"></div>`).join('');}catch(e){}}
+<img src="${s.signature}" style="width:110px;height:44px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff"></div>`).join('');
+const btn=$('sigMore'),left=allSigs.length-sigLimit;
+btn.style.display=left>0?'block':'none';
+btn.textContent='Show more ('+left+' more)';}
+function showMoreSigs(){sigLimit+=10;renderSigs();}
+async function loadSigs(){try{const d=await(await fetch('/signatures')).json();
+allSigs=d.signatures||[];renderSigs();}catch(e){}}
 applyShop();setGreeting();applyBalance();
 checkAuth().then(ok=>{if(ok){refresh();loadSigs();}});
 </script>
